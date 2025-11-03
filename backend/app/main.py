@@ -27,3 +27,7 @@ async def read_root():
 async def favicon():
     return FileResponse("app/favicon.ico")
 
+@app.get("/health", tags=["health"])
+async def health():
+    return {"status": "ok"}
+
