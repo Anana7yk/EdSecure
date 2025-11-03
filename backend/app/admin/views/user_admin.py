@@ -23,7 +23,6 @@ class UserAdmin(ModelView, model=User):
         "full_name": "ФИО",
     }
 
-    form_excluded_columns = ("pass_hash",)
     page_size = 20
     can_delete = True
     can_create = True
