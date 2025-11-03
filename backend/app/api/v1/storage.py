@@ -3,7 +3,7 @@ import uuid
 from app.services.minio_service import minio_service
 from app.schemas.storage import UploadURLResponse, DownloadURLResponse
 
-router = APIRouter(prefix="/storage", tags=["storage"]) #группа эндпоинтов для работы с хранилищем
+router = APIRouter(tags=["storage"]) #группа эндпоинтов для работы с хранилищем
 
 @router.post("/upload-url", response_model=UploadURLResponse) #обработчик POST запроса, с гарантией ответа в схеме UploadURLResponse
 async def generate_upload_url():

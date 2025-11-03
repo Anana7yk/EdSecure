@@ -7,7 +7,7 @@ from app.schemas.user import CreateUserRequest, UserResponse
 from app.utils.jwt_handler import JWTHandler
 from app.core.security import get_password_hash
 
-router = APIRouter(prefix="/auth", tags=["authentication"])
+router = APIRouter(tags=["authentication"])
 
 jwt_handler = JWTHandler(secret_key="your_secret_key")
 
