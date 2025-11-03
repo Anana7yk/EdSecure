@@ -1,9 +1,9 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 
 class CreateUserRequest(BaseModel):
     first_name: str
     last_name: str
-    email: EmailStr
+    email: str
     password: str
 
 class UserResponse(BaseModel):

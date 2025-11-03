@@ -2,8 +2,8 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 
 from app.admin.core import setup_admin
-from db.session import engine
-from models.base import Base
+from app.db.session import engine
+from app.models.base import Base
 from app.api.v1 import api_router
 
 app = FastAPI(

@@ -1,6 +1,6 @@
 from sqladmin import ModelView
 from sqladmin.filters import AllUniqueStringValuesFilter
-from Blanc.backend.app.models.user import User
+from app.models.user import User
 
 
 class UserAdmin(ModelView, model=User):
