@@ -1,91 +1,109 @@
+# ...existing code...
 import jwt
 import datetime
-from datetime import timezone
-from typing import Optional
+from datetime import timezone, timedelta
+from typing import Optional, Dict, Any
 from app.core.config import settings
 
 
 class JWTHandler:
     """
     Класс для работы с JWT токенами:
-    - Генерация JWT токена по email пользователя
-    - Чтение email из JWT токена
+    - Генерация токена: generate_token(user_id=..., role="admin", email=None)
+    - Декодирование: read_token(token) -> payload dict or None
+    - Удобный доступ: read_user(token) -> {"user_id": int, "role": str} or None
+    - Совместимость: read_email_from_token(token) возвращает email если есть
     """
 
-    def __init__(self, secret_key: str = settings.JWT_SECRET_KEY, algorithm: str = settings.ALGORITHM, expiration_hours: int = 24):
+    def __init__(
+        self,
+        secret_key: str = None,
+        algorithm: str = None,
+        expiration_hours: int = None,
+    ):
+        self.secret_key = secret_key or getattr(settings, "JWT_SECRET_KEY", "change-me")
+        self.algorithm = algorithm or getattr(settings, "ALGORITHM", "HS256")
+        self.expiration_hours = expiration_hours or getattr(settings, "JWT_EXPIRATION_HOURS", 24)
+
+    def generate_token(
+        self,
+        user_id: Optional[int] = None,
+        role: str = "admin",
+        email: Optional[str] = None,
+    ) -> str:
         """
-        Инициализация JWT обработчика
-        
-        Args:
-            secret_key (str): Секретный ключ для подписи токенов
-            algorithm (str): Алгоритм шифрования (по умолчанию HS256)
-            expiration_hours (int): Время жизни токена в часах (по умолчанию 24)
+        Генерирует JWT. В payload:
+         - sub: user_id (str)
+         - role: роль пользователя
+         - email: опционально
+         - iat, exp
         """
-        self.secret_key = secret_key
-        self.algorithm = algorithm
-        self.expiration_hours = expiration_hours
-    
-    def generate_token(self, email: str) -> str:
-        """
-        Генерирует JWT токен для указанного email
-        
-        Args:
-            email (str): Email пользователя
-            
-        Returns:
-            str: JWT токен
-        """
-        # Создаем payload с данными пользователя
         now = datetime.datetime.now(timezone.utc)
-        payload = {
-            'email': email,
-            'iat': now,  # время создания токена
-            'exp': now + datetime.timedelta(hours=self.expiration_hours)  # время истечения
+        exp = now + timedelta(hours=self.expiration_hours)
+        payload: Dict[str, Any] = {
+            "iat": int(now.timestamp()),
+            "exp": int(exp.timestamp()),
+            "role": role,
         }
-        
-        # Генерируем токен
+        if user_id is not None:
+            payload["sub"] = str(user_id)
+        if email is not None:
+            payload["email"] = email
+
         token = jwt.encode(payload, self.secret_key, algorithm=self.algorithm)
+        # Декодируем токен в строку, если нужно
+        if isinstance(token, bytes):
+            token = token.decode("utf-8")
         return token
-    
-    def read_email_from_token(self, token: str) -> Optional[str]:
+
+    def read_token(self, token: str) -> Optional[Dict[str, Any]]:
         """
-        Извлекает email из JWT токена
-        
-        Args:
-            token (str): JWT токен
-            
-        Returns:
-            Optional[str]: Email пользователя или None если токен невалидный
+        Декодирует токен и возвращает payload или None при ошибке.
         """
+        #  Print для отладки
         try:
-            # Декодируем токен
             payload = jwt.decode(token, self.secret_key, algorithms=[self.algorithm])
-            
-            # Извлекаем email
-            email = payload.get('email')
-            return email
-            
+            return payload
         except jwt.ExpiredSignatureError:
             print("Токен просрочен")
             return None
         except jwt.InvalidSignatureError:
-            print("Неверная подпись токена")
+            print("Неверная подпись")
             return None
         except jwt.InvalidAlgorithmError:
-            print("Неверный алгоритм токена")
+            print("Неверный алгоритм")
             return None
         except jwt.DecodeError:
-            print("Ошибка декодирования структуры токена")
+            print("Ошибка декодирования")
             return None
         except jwt.InvalidTokenError:
             print("Невалидный токен")
             return None
-        except (TypeError, ValueError) as e:
-            print(f"Ошибка формата данных: {e}")
+        except Exception:
+            print("Ошибка при чтении токена")
             return None
-        except Exception as e:
-            print(f"Неожиданная ошибка при декодировании токена: {e}")
+
+    # Для обратной совместимости с тем что было (скорее всего мусорная функция)
+    def read_email_from_token(self, token: str) -> Optional[str]:
+        payload = self.read_token(token)
+        if not payload:
             return None
+        return payload.get("email")
+
+    def read_user(self, token: str) -> Optional[Dict[str, Any]]:
+        """
+        Возвращает {'user_id': int|None, 'role': str|None} или None при ошибке.
+        """
+        payload = self.read_token(token)
+        if not payload:
+            return None
+        sub = payload.get("sub")
+        try:
+            user_id = int(sub) if sub is not None else None
+        except (TypeError, ValueError):
+            user_id = None
+        return {"user_id": user_id, "role": payload.get("role")}
+
 
 # Синглтон экземпляр JWTHandler для использования в приложении
 jwt_handler = JWTHandler()

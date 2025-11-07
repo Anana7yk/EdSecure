@@ -8,7 +8,10 @@ RUN apt-get update && apt-get install -y \
 
 COPY pyproject.toml poetry.lock ./
 
-RUN pip install poetry
+# Установка Poetry через официальный установщик
+RUN curl -sSL https://install.python-poetry.org | python3 - --yes \
+    && ln -s /root/.local/bin/poetry /usr/local/bin/poetry
+
 RUN poetry config virtualenvs.create false \
     && poetry install --no-interaction --no-ansi --no-root
 

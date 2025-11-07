@@ -1,24 +1,26 @@
 [tool.poetry]
-name = "backend"
+name = "edsecure-backend"
 version = "0.1.0"
-description = ""
+description = "New Poetry"
 authors = ["Your Name <you@example.com>"]
 
 [tool.poetry.dependencies]
 python = "^3.10"
 fastapi = "^0.121.0"
 SQLAlchemy = "^2.0.44"
-PyJWT = "^2.10.1"
 minio = "^7.2.18"
-uvicorn = {extras = ["standard"], version = "^0.38.0"}
+uvicorn = "^0.38.0"
+PyJWT = "^2.10.1"
 psycopg2-binary = "^2.9.11"
 alembic = "^1.17.1"
 sqladmin = "^0.21.0"
 itsdangerous = "^2.2.0"
-pydantic = "^2.12.3"
+pydantic = {extras = ["email"], version = "^2.12.4"}
 pydantic-settings = "^2.11.0"
+email-validator = "^2.3.0"
+bcrypt = "^5.0.0"
 
-[tool.poetry.group.dev.dependencies]
+[tool.poetry.dev-dependencies]
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
