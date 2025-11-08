@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from typing import Annotated
 
 class CreateUserRequest(BaseModel):
@@ -13,6 +13,9 @@ class UserResponse(BaseModel):
     last_name: str
     email: str
     full_name: str
-    
-    class Config:
-        from_attributes = True  # для работы с ORM моделями
+
+    # В версии pydantic 3 будет использоваться только ConfigDict
+    # class Config:
+    #     from_attributes = True  # для работы с ORM моделями
+
+    model_config = ConfigDict(from_attributes=True)

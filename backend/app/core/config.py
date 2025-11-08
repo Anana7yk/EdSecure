@@ -1,4 +1,6 @@
 import os
+
+from pydantic import ConfigDict
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
@@ -14,9 +16,12 @@ class Settings(BaseSettings):
     # JWT
     JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "secret")
     ALGORITHM: str = "HS256"
-    
-    class Config:
-        case_sensitive = True
-        env_file = ".env"
+
+    # В версии pydantic будет использоваться ConfigDict вместо класса Config
+    # class Config:
+    #     case_sensitive = True
+    #     env_file = ".env"
+
+    model_config = ConfigDict(env_file=".env", env_file_encoding="utf-8")
 
 settings = Settings()
