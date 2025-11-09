@@ -2,12 +2,16 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     DATABASE_URL: str
-    JWT_SECRET_KEY: str
-    ALGORITHM: str = "HS256"
+
     MINIO_ENDPOINT: str
     MINIO_ACCESS_KEY: str
     MINIO_SECRET_KEY: str
     MINIO_BUCKET_NAME: str
+
+    JWT_SECRET_KEY: str
+    JWT_ALGORITHM: str = "HS256"
+
+    BCRYPT_ROUNDS: int
     
     class Config:
         env_file = ".env"

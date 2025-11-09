@@ -12,7 +12,7 @@ class JWTHandler:
     - Чтение email из JWT токена
     """
 
-    def __init__(self, secret_key: str = settings.JWT_SECRET_KEY, algorithm: str = settings.ALGORITHM, expiration_hours: int = 24):
+    def __init__(self, secret_key: str = settings.JWT_SECRET_KEY, algorithm: str = settings.JWT_ALGORITHM, expiration_hours: int = 24):
         """
         Инициализация JWT обработчика
         

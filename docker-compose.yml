@@ -65,9 +65,7 @@ services:
       - .env
     profiles: ["migrate"]
     command: >
-      sh -c "alembic current &&
-             alembic upgrade head &&
-             alembic current"
+      sh -c "alembic upgrade head"
 
 volumes:
   postgres_data:
