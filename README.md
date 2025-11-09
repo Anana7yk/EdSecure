@@ -18,6 +18,6 @@ docker compose up -d
 docker compose down
 ```
 
-## Скрипты (/scipts)
+## Скрипты (/scripts)
 
 - create_db.sh - создаёт базу данных PostgreSQL с владельцем из .env
