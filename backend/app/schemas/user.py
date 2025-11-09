@@ -1,25 +1,53 @@
 from typing import Optional
 from uuid import UUID
 from pydantic import BaseModel, Field, EmailStr
+from app.models.user import UserRole
 
 class CreateUserRequest(BaseModel):
+    """Схема для создания нового пользователя"""
     first_name: str = Field(..., description="Имя пользователя", example="Ivan")
     last_name: str = Field(..., description="Фамилия пользователя", example="Ivanov")
     email: EmailStr = Field(..., description="Email пользователя", example="ivan@example.com")
-    password: str = Field(..., description="Пароль (8-72 символов)", min_length=8, max_length=72, example="strong_password_123")
-    role: Optional[str] = Field(None, description="Роль пользователя", example="user")
+    password: str = Field(
+        ...,
+        description="Пароль пользователя (8–72 символа)",
+        min_length=8,
+        max_length=72,
+        example="strong_password_123"
+    )
+    role: Optional[UserRole] = Field(None, description="Роль пользователя", example="user")
 
     model_config = {
-        "extra": "ignore",
+        "extra": "forbid",
+    }
+
+
+class UpdateUserRequest(BaseModel):
+    """Схема для обновления данных пользователя"""
+    first_name: Optional[str] = Field(None, description="Имя пользователя", example="Ivan")
+    last_name: Optional[str] = Field(None, description="Фамилия пользователя", example="Ivanov")
+    email: Optional[EmailStr] = Field(None, description="Email пользователя", example="new_email@example.com")
+    password: Optional[str] = Field(
+        None,
+        description="Новый пароль пользователя (8–72 символа)",
+        min_length=8,
+        max_length=72,
+        example="new_secure_password"
+    )
+    role: Optional[UserRole] = Field(None, description="Роль пользователя", example="admin")
+
+    model_config = {
+        "extra": "forbid",
     }
 
 
 class UserResponse(BaseModel):
-    id: UUID = Field(..., description="UUID пользователя", example="3fa85f64-5717-4562-b3fc-2c963f66afa6")
+    """Схема ответа с данными пользователя"""
+    id: UUID = Field(..., description="UUID пользователя")
     first_name: str = Field(..., description="Имя пользователя", example="Ivan")
     last_name: str = Field(..., description="Фамилия пользователя", example="Ivanov")
-    email: EmailStr = Field(..., description="Email", example="ivan@example.com")
-    role: str = Field(..., description="Роль пользователя", example="user")
+    email: EmailStr = Field(..., description="Email пользователя", example="ivan@example.com")
+    role: UserRole = Field(..., description="Роль пользователя", example="user")
 
     model_config = {
         "from_attributes": True,

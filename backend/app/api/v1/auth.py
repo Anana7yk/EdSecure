@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 from app.db.session import get_db
 from app.models import User
-from app.schemas.user import CreateUserRequest, UserResponse
+from app.schemas import CreateUserRequest, UserResponse
 from app.services.jwt_handler import JWTHandler
 from app.core.security import get_password_hash
 
