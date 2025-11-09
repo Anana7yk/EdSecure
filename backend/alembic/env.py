@@ -6,8 +6,7 @@ sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
-from app.models.base import Base
-from app.models.user import User
+from app.models import *
 from app.core.config import settings
 # from app.core.config import settings
 

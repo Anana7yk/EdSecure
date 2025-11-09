@@ -1,15 +1,24 @@
-from sqlalchemy import Column, Integer, String
-from app.models.base import Base
+import uuid
+from sqlalchemy import Column, String, Enum
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
+from app.models import Base
+import enum
 
+class UserRole(enum.Enum):
+    # можно добавить роли
+    admin = "admin"
+    user = "user"
 
 class User(Base):
-    __tablename__ = 'users'
-    id = Column(Integer(), primary_key=True)
+    __tablename__ = "users"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, unique=True, nullable=False)
     first_name = Column(String(200), nullable=False)
     last_name = Column(String(200), nullable=False)
     email = Column(String(200), nullable=False, unique=True)
     pass_hash = Column(String(200), nullable=False)
+    role = Column(Enum(UserRole), default=UserRole.user, nullable=False)
 
-    @property
-    def full_name(self):
-        return f"{self.last_name} {self.first_name}"
+    videos = relationship("Video", back_populates="owner")
+    permissions = relationship("VideoPermission", back_populates="user")

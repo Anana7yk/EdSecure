@@ -3,7 +3,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from app.db.session import get_db
-from app.models.user import User
+from app.models import User
 from app.schemas.user import CreateUserRequest, UserResponse
 from app.services.jwt_handler import JWTHandler
 from app.core.security import get_password_hash
@@ -24,7 +24,8 @@ def create_user(request: CreateUserRequest, db: Session = Depends(get_db)):
         first_name=request.first_name,
         last_name=request.last_name,
         email=request.email,
-        pass_hash=get_password_hash(request.password)
+        pass_hash=get_password_hash(request.password),
+        role=request.role
     )
 
     db.add(new_user)

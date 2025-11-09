@@ -3,7 +3,7 @@ from fastapi.responses import FileResponse
 
 from app.admin.core import setup_admin
 from app.db.session import engine
-from app.models.base import Base
+from app.models import *
 from app.api.v1 import api_router
 
 app = FastAPI(
