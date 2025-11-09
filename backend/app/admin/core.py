@@ -1,6 +1,8 @@
 from sqladmin import Admin
 from app.db.session import engine
 from app.admin.views.user_admin import UserAdmin
+from app.admin.views.video_admin import VideoAdmin
+from app.admin.views.video_permission_admin import VideoPermissionAdmin
 
 def setup_admin(app):
     """Инициализация SQLAdmin"""
@@ -8,14 +10,12 @@ def setup_admin(app):
         app=app, 
         engine=engine, 
         title="My Project Admin",
-        base_url="/admin"  # Опционально: кастомный URL
+        base_url="/admin"
     )
 
-    # Регистрируем все ModelView классы
+    # Регистрируем все ModelView
     admin.add_view(UserAdmin)
-
-    # В будущем добавляем другие админ-классы:
-    # admin.add_view(ProductAdmin)
-    # admin.add_view(OrderAdmin)
+    admin.add_view(VideoAdmin)
+    admin.add_view(VideoPermissionAdmin)
 
     return admin

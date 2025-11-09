@@ -5,7 +5,7 @@ from sqlalchemy.orm import relationship
 from app.models import Base
 import enum
 
-class VideoStatus(enum.Enum):
+class VideoStatus(str, enum.Enum):
     # можно добавить варианты статусов
     pending = "pending"
     processing = "processing"

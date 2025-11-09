@@ -5,7 +5,7 @@ from sqlalchemy.orm import relationship
 from app.models import Base
 import enum
 
-class UserRole(enum.Enum):
+class UserRole(str, enum.Enum):
     # можно добавить роли
     admin = "admin"
     user = "user"

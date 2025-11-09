@@ -1,10 +1,9 @@
 from sqladmin import ModelView
-from sqladmin.filters import AllUniqueStringValuesFilter
-from app.models import User
-
+from sqladmin.filters import AllUniqueStringValuesFilter, StaticValuesFilter
+from app.models import User, UserRole
 
 class UserAdmin(ModelView, model=User):
-    column_list = ["id", "first_name", "last_name", "email", "full_name"]
+    column_list = ["id", "first_name", "last_name", "email", "role"]
     column_searchable_list = ["first_name", "last_name", "email"]
     column_sortable_list = ["id", "email"]
     column_default_sort = ("id", True)
@@ -13,6 +12,11 @@ class UserAdmin(ModelView, model=User):
         AllUniqueStringValuesFilter(User.email),
         AllUniqueStringValuesFilter(User.first_name),
         AllUniqueStringValuesFilter(User.last_name),
+        StaticValuesFilter(
+            User.role,
+            values=[(role.value, role.name.capitalize()) for role in UserRole],
+            title="Роль пользователя"
+        )
     ]
 
     column_labels = {
@@ -20,7 +24,7 @@ class UserAdmin(ModelView, model=User):
         "first_name": "Имя",
         "last_name": "Фамилия",
         "email": "Email",
-        "full_name": "ФИО",
+        "role": "Роль",
     }
 
     page_size = 20
