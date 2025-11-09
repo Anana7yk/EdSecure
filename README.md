@@ -21,3 +21,15 @@ docker compose down
 ## Скрипты (/scripts)
 
 - create_db.sh - создаёт базу данных PostgreSQL с владельцем из .env
+
+## Миграция базы данных
+
+Перед миграцией перейдите в директорию backend и запустите сервис postgresql.
+
+```bash
+cd backend
+sudo systemctl start postgresql
+alembic revision --autogenerate -m "some message"
+alembic upgrade head
+sudo systemctl stop postgresql
+```

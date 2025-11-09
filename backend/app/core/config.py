@@ -2,6 +2,8 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     DATABASE_URL: str
+    DATABASE_URL_LOCAL: str
+    START: str
 
     MINIO_ENDPOINT: str
     MINIO_ACCESS_KEY: str
