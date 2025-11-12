@@ -9,13 +9,14 @@
 ## Запуск
 
 ```bash
-docker compose up -d
+sudo docker compose build backend
+sudo docker compose up -d
 ```
 
 Остановить:
 
 ```bash
-docker compose down
+sudo docker compose down
 ```
 
 ## Скрипты (/scripts)
