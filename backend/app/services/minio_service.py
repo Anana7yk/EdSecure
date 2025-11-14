@@ -54,5 +54,34 @@ class MinIOService:
         except S3Error:
             return False
 
+    def upload_file(self, object_name: str, data, length: int, content_type: str) -> None:
+        """Загружает файл в MinIO через бэкэнд"""
+        try:
+            self.client.put_object(self.bucket_name, object_name, data, length, content_type=content_type)
+        except S3Error as e:
+            print(f"Ошибка при загрузке файла через бэкэнд: {e}")
+            raise
+
+    def get_object(self, object_name: str):
+        """Получает объект из MinIO через бэкэнд"""
+        try:
+            return self.client.get_object(self.bucket_name, object_name)
+        except S3Error as e:
+            print(f"Ошибка при получении объекта через бэкэнд: {e}")
+            raise
+
+    def create_bucket(self, bucket_name: str, make_public: bool = False) -> bool:
+        """Создает новый бакет в MinIO. Возвращает True, если бакет был создан, False если уже существовал."""
+        try:
+            if not self.client.bucket_exists(bucket_name):
+                self.client.make_bucket(bucket_name)
+                return True # Бакет был создан
+            else:
+                print(f"Бакет {bucket_name} уже существует.")
+                return False # Бакет уже существовал
+        except S3Error as e:
+            print(f"Ошибка при создании бакета '{bucket_name}': {e}")
+            raise
+
 # Синглтон экземпляр
 minio_service = MinIOService() #экземпляр сервиса MinIO

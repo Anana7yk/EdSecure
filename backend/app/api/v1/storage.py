@@ -2,6 +2,9 @@ from fastapi import APIRouter, HTTPException
 import uuid
 from app.services.minio_service import minio_service
 from app.schemas.storage import UploadURLResponse, DownloadURLResponse
+from fastapi import UploadFile, File, Response
+from typing import Optional
+from starlette.concurrency import run_in_threadpool # Добавляем импорт для работы с синхронным кодом в async-функциях
 
 router = APIRouter(tags=["storage"]) #группа эндпоинтов для работы с хранилищем
 
@@ -39,3 +42,40 @@ async def generate_download_url(file_id: str):
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Не удалось сгенерировать ссылку для скачивания: {str(e)}")
+
+@router.post("/upload", status_code=200)
+async def upload_file_via_backend(file: UploadFile = File(...)):
+    """Загружает файл через бэкэнд"""
+    file_id = f"{uuid.uuid4()}-{file.filename}"
+    try:
+        # Запускаем синхронную функцию в пуле потоков
+        await run_in_threadpool(minio_service.upload_file, file_id, file.file, file.size, file.content_type)
+        return {"message": "File uploaded successfully", "file_id": file_id}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Ошибка при загрузке файла через бэкэнд: {str(e)}")
+
+@router.get("/download/{object_name}")
+async def download_file_via_backend(object_name: str):
+    """Скачивает файл через бэкэнд"""
+    if not minio_service.file_exists(object_name):
+        raise HTTPException(status_code=404, detail="File not found")
+    
+    try:
+        response_object = minio_service.get_object(object_name)
+        return Response(content=response_object.read(), media_type="application/octet-stream", headers={
+            "Content-Disposition": f"attachment; filename={object_name}"
+        })
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Ошибка при скачивании файла через бэкэнд: {str(e)}")
+
+@router.post("/create-bucket", status_code=201)
+async def create_new_bucket(bucket_name: str): # Принимаем bucket_name как параметр строки запроса
+    """Создает новый бакет в MinIO"""
+    try:
+        bucket_created = await run_in_threadpool(minio_service.create_bucket, bucket_name)
+        if bucket_created:
+            return {"message": f"Бакет '{bucket_name}' успешно создан.", "bucket_name": bucket_name}
+        else:
+            return {"message": f"Бакет '{bucket_name}' уже существует.", "bucket_name": bucket_name}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Ошибка при создании бакета: {str(e)}")
