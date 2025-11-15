@@ -1,4 +1,3 @@
-import uuid
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -20,7 +19,6 @@ def db_session(db_engine):
 
 def test_create_user(db_session):
     user = User(
-        id=uuid.uuid4(),
         first_name="John",
         last_name="Doe",
         email="john@example.com",
@@ -37,7 +35,6 @@ def test_create_user(db_session):
 
 def test_create_video(db_session):
     user = User(
-        id=uuid.uuid4(),
         first_name="Alice",
         last_name="Smith",
         email="alice@example.com",
@@ -47,7 +44,6 @@ def test_create_video(db_session):
     db_session.commit()
 
     video = Video(
-        id=uuid.uuid4(),
         title="Test Video",
         path="/path/to/video",
         owner_id=user.id
@@ -61,8 +57,8 @@ def test_create_video(db_session):
     assert retrieved.owner.first_name == "Alice"
 
 def test_video_permission(db_session):
-    user = User(id=uuid.uuid4(), first_name="Bob", last_name="Lee", email="bob@example.com", pass_hash="hash")
-    video = Video(id=uuid.uuid4(), title="Secure Video", path="/vid", owner_id=user.id)
+    user = User(first_name="Bob", last_name="Lee", email="bob@example.com", pass_hash="hash")
+    video = Video(title="Secure Video", path="/vid", owner_id=user.id)
     db_session.add_all([user, video])
     db_session.commit()
 
@@ -77,8 +73,8 @@ def test_video_permission(db_session):
     assert retrieved_perm.video.id == video.id
 
 def test_encryption_key(db_session):
-    user = User(id=uuid.uuid4(), first_name="Carol", last_name="King", email="carol@example.com", pass_hash="hash")
-    video = Video(id=uuid.uuid4(), title="Encrypted Video", path="/vid2", owner_id=user.id)
+    user = User(first_name="Carol", last_name="King", email="carol@example.com", pass_hash="hash")
+    video = Video(title="Encrypted Video", path="/vid2", owner_id=user.id)
     db_session.add_all([user, video])
     db_session.commit()
 
