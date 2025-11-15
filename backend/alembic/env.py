@@ -1,15 +1,14 @@
 import os
 import sys
+from dotenv import load_dotenv
+load_dotenv()
 
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
 from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
-from app.models.base import Base
-from app.models.user import User
-from app.core.config import settings
-# from app.core.config import settings
+from app.models import *
 
 
 config = context.config
@@ -18,7 +17,10 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-config.set_main_option('sqlalchemy.url', settings.DATABASE_URL)
+if (os.environ["START"] == "local"):
+    config.set_main_option('sqlalchemy.url', os.environ["DATABASE_URL_LOCAL"])
+else:
+    config.set_main_option('sqlalchemy.url', os.environ["DATABASE_URL"])
 
 def run_migrations_offline() -> None:
     url = config.get_main_option("sqlalchemy.url")

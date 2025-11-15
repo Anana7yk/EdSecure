@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 import uuid
 from app.services.minio_service import minio_service
-from app.schemas.storage import UploadURLResponse, DownloadURLResponse
+from app.schemas import UploadURLResponse, DownloadURLResponse
 
 router = APIRouter(tags=["storage"]) #группа эндпоинтов для работы с хранилищем
 
