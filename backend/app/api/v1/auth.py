@@ -5,7 +5,7 @@ from sqlalchemy import select
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.user import CreateUserRequest, UserResponse
-from app.utils.jwt_handler import JWTHandler
+from app.services.jwt_handler import JWTHandler
 from app.core.security import get_password_hash
 
 router = APIRouter(tags=["authentication"])
