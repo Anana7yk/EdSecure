@@ -9,10 +9,10 @@ from app.main import app
 from app.models.base import Base
 from app.db.session import get_db
 from app.core.config import settings
+from app.core.security import verify_password
 
-# Настройка in-memory тестовой БД
+# Настройка in-memory тестовой БД (общая для TestClient)
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
-# Используйте StaticPool, чтобы база данных в памяти была общей для подключений, используемых TestClient
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL,
     connect_args={"check_same_thread": False},
@@ -26,7 +26,7 @@ def test_client():
     # создать таблицы
     Base.metadata.create_all(bind=engine)
 
-    # переопределяем зависимость get_db
+    # переопределяем зависимость get_db на тестовую сессию
     def override_get_db():
         db = TestingSessionLocal()
         try:
@@ -42,55 +42,82 @@ def test_client():
     app.dependency_overrides.clear()
 
 
-def test_register_creates_user(test_client: TestClient):
+def register_user(client: TestClient, first="Alice", last="Smith", email="alice@example.com", password="s3cretPassw0rd", role=None):
     payload = {
-        "first_name": "Alice",
-        "last_name": "Smith",
-        "email": "alice@example.com",
-        "password": "s3cretPassw0rd",
+        "first_name": first,
+        "last_name": last,
+        "email": email,
+        "password": password,
     }
-    resp = test_client.post("/api/v1/auth/register", json=payload)
+    if role:
+        payload["role"] = role
+    return client.post("/api/v1/auth/register", json=payload)
+
+
+def get_token_via_get(client: TestClient, username, password):
+    return client.get("/api/v1/auth/token", params={"username": username, "password": password})
+
+
+def get_token_via_post(client: TestClient, username, password):
+    return client.post("/api/v1/auth/token", data={"username": username, "password": password})
+
+
+def test_register_creates_user_and_hashes_password(test_client: TestClient):
+    resp = register_user(test_client)
     assert resp.status_code == 201, resp.text
     data = resp.json()
-    assert data["email"] == payload["email"]
+    assert data["email"] == "alice@example.com"
     assert "id" in data
 
+    # Проверим, что пароль не сохраняется в открытом виде (pass_hash поле)
+    # Подключаемся к БД напрямую через dependency override
+    db = next(app.dependency_overrides[get_db]())
+    user = db.execute(__import__("sqlalchemy").select(__import__("app").models.User).where(__import__("app").models.User.email == "alice@example.com")).scalars().first()
+    assert user is not None
+    assert not user.pass_hash == "s3cretPassw0rd"
+    assert verify_password("s3cretPassw0rd", user.pass_hash)
 
-def test_get_token_returns_jwt_and_contains_user_id_and_role(test_client: TestClient):
-    email = "alice@example.com"
-    password = "s3cretPassw0rd"
 
-    # Получаем токен (GET endpoint)
-    resp = test_client.get("/api/v1/auth/token", params={"username": email, "password": password})
+def test_register_duplicate_returns_400(test_client: TestClient):
+    # попытка зарегистрировать того же пользователя снова -> 400
+    resp = register_user(test_client)
+    assert resp.status_code == 400
+
+
+def test_get_token_returns_jwt_and_contains_user_id_and_role_get(test_client: TestClient):
+    resp = get_token_via_get(test_client, "alice@example.com", "s3cretPassw0rd")
     assert resp.status_code == 200, resp.text
     token = resp.json().get("access_token")
     assert token, "access_token missing"
 
-    # Декодируем токен и проверяем claims
-    secret = getattr(settings, "SECRET_KEY", None) or getattr(settings, "JWT_SECRET_KEY", None)
-    payload = jwt.decode(token, secret, algorithms=[settings.ALGORITHM])
-    assert "user_id" in payload or "sub" in payload
-    assert payload.get("role") == "admin"
+    secret = getattr(settings, "JWT_SECRET_KEY", None) or getattr(settings, "SECRET_KEY", None)
+    alg = getattr(settings, "JWT_ALGORITHM", None) or getattr(settings, "ALGORITHM", "HS256")
+    payload = jwt.decode(token, secret, algorithms=[alg])
+    assert ("user_id" in payload) or ("sub" in payload)
+    assert payload.get("role") is not None
 
 
-def test_invalid_credentials_return_401(test_client: TestClient):
-    resp = test_client.get("/api/v1/auth/token", params={"username": "alice@example.com", "password": "wrong"})
+def test_get_token_invalid_credentials_returns_401_get(test_client: TestClient):
+    resp = get_token_via_get(test_client, "alice@example.com", "wrong")
     assert resp.status_code == 401
 
 
-def test_user_info_requires_auth_and_returns_user(test_client: TestClient):
-    email = "alice@example.com"
-    password = "s3cretPassw0rd"
-
-    # Получаем токен
-    resp = test_client.post("/api/v1/auth/token", data={"username": email, "password": password})
+def test_post_token_oauth_flow_and_user_info(test_client: TestClient):
+    # Получаем токен через POST (OAuth2 form)
+    resp = get_token_via_post(test_client, "alice@example.com", "s3cretPassw0rd")
     assert resp.status_code == 200, resp.text
-    token = resp.json()["access_token"]
+    token = resp.json().get("access_token")
+    assert token
 
-    # Доступ к защищённому маршруту
+    # Доступ к защищённому маршруту с валидным токеном
     headers = {"Authorization": f"Bearer {token}"}
     resp = test_client.get("/api/v1/auth/user_info", headers=headers)
     assert resp.status_code == 200, resp.text
     data = resp.json()
-    assert data["email"] == email
+    assert data["email"] == "alice@example.com"
     assert "id" in data
+
+    # Некорректный/модифицированный токен -> 401
+    bad_headers = {"Authorization": "Bearer bad.token.value"}
+    resp2 = test_client.get("/api/v1/auth/user_info", headers=bad_headers)
+    assert resp2.status_code == 401

@@ -4,6 +4,7 @@ import datetime
 from datetime import timezone, timedelta
 from typing import Optional, Dict, Any
 from app.core.config import settings
+from uuid import UUID as _UUID
 
 
 class JWTHandler:
@@ -98,10 +99,16 @@ class JWTHandler:
         if not payload:
             return None
         sub = payload.get("sub")
-        try:
-            user_id = int(sub) if sub is not None else None
-        except (TypeError, ValueError):
-            user_id = None
+        user_id = None
+        if sub is not None:
+            # Попытка распарсить UUID, затем int, иначе оставить как строку
+            try:
+                user_id = _UUID(sub)
+            except Exception:
+                try:
+                    user_id = int(sub)
+                except Exception:
+                    user_id = sub
         return {"user_id": user_id, "role": payload.get("role")}
 
 

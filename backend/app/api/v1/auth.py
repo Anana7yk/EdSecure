@@ -85,13 +85,10 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     Бросает 401 при невалидном/просроченном токене, 404 если user_id не найден.
     """
     info = jwt_handler.read_user(token)
-    if not info or not info.get("sub") and not info.get("user_id"):
+    if not info or info.get("user_id") is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Невалидный или просроченный токен")
 
-    # payload может содержать user_id в "user_id" или "sub"
-    user_id = info.get("user_id") or (int(info.get("sub")) if info.get("sub") else None)
-    if not user_id:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Невалидный токен")
+    user_id = info.get("user_id")
 
     user = db.execute(select(User).where(User.id == user_id)).scalars().first()
     if not user:
