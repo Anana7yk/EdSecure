@@ -1,7 +1,8 @@
 from typing import Optional
 from uuid import UUID
 from pydantic import BaseModel, Field, EmailStr
-from app.models.user import UserRole
+from app.models.user import UserRole, ConfigDict, EmailStr, Field
+from typing import Annotated
 
 class CreateUserRequest(BaseModel):
     """Схема для создания нового пользователя"""
@@ -48,8 +49,9 @@ class UserResponse(BaseModel):
     last_name: str = Field(..., description="Фамилия пользователя", example="Ivanov")
     email: EmailStr = Field(..., description="Email пользователя", example="ivan@example.com")
     role: UserRole = Field(..., description="Роль пользователя", example="user")
+    
+    # В версии pydantic 3 будет использоваться только ConfigDict
+    # class Config:
+    #     from_attributes = True  # для работы с ORM моделями
 
-    model_config = {
-        "from_attributes": True,
-        "extra": "ignore",
-    }
+    model_config = ConfigDict(from_attributes=True, extra="ignore")  # для работы с ORM моделями
