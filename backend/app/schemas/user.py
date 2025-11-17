@@ -68,6 +68,10 @@ class UserResponse(BaseModel):
     )
     role: UserRole = Field(..., description="Роль пользователя", example="user")
 
+
+
+
+
     # В версии pydantic 3 будет использоваться только ConfigDict
     # class Config:
     #     from_attributes = True  # для работы с ORM моделями
