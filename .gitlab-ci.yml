@@ -47,6 +47,7 @@ test:
     - python -V
     - pip install --upgrade pip
     - pip install poetry
+    - cd "$CI_PROJECT_DIR/backend"
     - poetry config virtualenvs.create false
     - poetry install --no-interaction --no-ansi
   script:
@@ -71,7 +72,7 @@ test:
       print("Postgres did not become ready")
       sys.exit(1)
       PY
-    - pytest ./backend/test -q
+    - pytest ./test -q
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
       when: always
