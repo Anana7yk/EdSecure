@@ -13,6 +13,8 @@ before_script:
 lint:
   stage: lint
   image: python:3.11-slim
+  tags:
+    - common
   script:
     - pip install --upgrade pip
     - pip install black
@@ -28,6 +30,8 @@ lint:
 test:
   stage: test
   image: python:3.11-slim
+  tags:
+    - common
   services:
     - name: postgres:14
       alias: postgres
