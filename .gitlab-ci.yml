@@ -49,7 +49,7 @@ test:
     - pip install poetry
     - cd "$CI_PROJECT_DIR/backend"
     - poetry config virtualenvs.create false
-    - poetry install --no-interaction --no-ansi
+    - poetry install --no-interaction --no-ansi --no-root
   script:
     - |
       python - <<'PY'
