@@ -39,7 +39,7 @@ test:
     POSTGRES_DB: test_db
     POSTGRES_USER: test_user
     POSTGRES_PASSWORD: test_pass
-    DATABASE_URL: "postgres://test_user:test_pass@postgres:5432/test_db"
+    DATABASE_URL: "postgresql://test_user:test_pass@postgres:5432/test_db"
     PIP_NO_CACHE_DIR: "false"
     PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   before_script:
