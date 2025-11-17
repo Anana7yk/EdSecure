@@ -6,11 +6,7 @@ from app.db.session import engine
 from app.models import *
 from app.api.v1 import api_router
 
-app = FastAPI(
-    title="My App",
-    description="API with SQLAdmin panel",
-    version="1.0.0"
-)
+app = FastAPI(title="My App", description="API with SQLAdmin panel", version="1.0.0")
 
 Base.metadata.create_all(bind=engine)
 
@@ -19,13 +15,16 @@ setup_admin(app)  # Админ-панель из SQLAdmin
 # Подключаем роутеры API
 app.include_router(api_router, prefix="/api/v1")
 
-@app.get("/")  
+
+@app.get("/")
 async def read_root():
     return {"message": "FastAPI + PostgreSQL работает!"}
+
 
 @app.get("/favicon.ico")
 async def favicon():
     return FileResponse("app/favicon.ico")
+
 
 @app.get("/health", tags=["health"])
 async def health():

@@ -2,6 +2,7 @@ from sqladmin import ModelView
 from sqladmin.filters import AllUniqueStringValuesFilter
 from app.models import VideoPermission
 
+
 class VideoPermissionAdmin(ModelView, model=VideoPermission):
     column_list = ["id", "video", "user", "can_edit", "can_delete"]
     column_searchable_list = []

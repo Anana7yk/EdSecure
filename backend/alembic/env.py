@@ -1,6 +1,7 @@
 import os
 import sys
 from dotenv import load_dotenv
+
 load_dotenv()
 
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
@@ -17,10 +18,11 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-if (os.environ["START"] == "local"):
-    config.set_main_option('sqlalchemy.url', os.environ["DATABASE_URL_LOCAL"])
+if os.environ["START"] == "local":
+    config.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL_LOCAL"])
 else:
-    config.set_main_option('sqlalchemy.url', os.environ["DATABASE_URL"])
+    config.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL"])
+
 
 def run_migrations_offline() -> None:
     url = config.get_main_option("sqlalchemy.url")
@@ -28,14 +30,18 @@ def run_migrations_offline() -> None:
     with context.begin_transaction():
         context.run_migrations()
 
+
 def run_migrations_online():
-    connectable = engine_from_config(config.get_section(config.config_ini_section),
-                                     prefix="sqlalchemy.",
-                                     poolclass=pool.NullPool)
+    connectable = engine_from_config(
+        config.get_section(config.config_ini_section),
+        prefix="sqlalchemy.",
+        poolclass=pool.NullPool,
+    )
     with connectable.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction():
             context.run_migrations()
+
 
 if context.is_offline_mode():
     run_migrations_offline()

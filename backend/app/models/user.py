@@ -5,15 +5,23 @@ from sqlalchemy.orm import relationship
 from app.models import Base
 import enum
 
+
 class UserRole(str, enum.Enum):
     # можно добавить роли
     admin = "admin"
     user = "user"
 
+
 class User(Base):
     __tablename__ = "users"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, unique=True, nullable=False)
+    id = Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+        unique=True,
+        nullable=False,
+    )
     first_name = Column(String(200), nullable=False)
     last_name = Column(String(200), nullable=False)
     email = Column(String(200), nullable=False, unique=True)

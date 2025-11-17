@@ -2,6 +2,7 @@ from sqladmin import ModelView
 from sqladmin.filters import AllUniqueStringValuesFilter, StaticValuesFilter
 from app.models import Video, VideoStatus
 
+
 class VideoAdmin(ModelView, model=Video):
     column_list = ["id", "title", "status", "owner"]
     column_searchable_list = ["title"]
@@ -12,7 +13,7 @@ class VideoAdmin(ModelView, model=Video):
         StaticValuesFilter(
             Video.status,
             values=[(status.value, status.name.capitalize()) for status in VideoStatus],
-            title="Статус видео"
+            title="Статус видео",
         ),
         AllUniqueStringValuesFilter(Video.owner_id),
     ]

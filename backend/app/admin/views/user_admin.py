@@ -2,6 +2,7 @@ from sqladmin import ModelView
 from sqladmin.filters import AllUniqueStringValuesFilter, StaticValuesFilter
 from app.models import User, UserRole
 
+
 class UserAdmin(ModelView, model=User):
     column_list = ["id", "first_name", "last_name", "email", "role"]
     column_searchable_list = ["first_name", "last_name", "email"]
@@ -15,8 +16,8 @@ class UserAdmin(ModelView, model=User):
         StaticValuesFilter(
             User.role,
             values=[(role.value, role.name.capitalize()) for role in UserRole],
-            title="Роль пользователя"
-        )
+            title="Роль пользователя",
+        ),
     ]
 
     column_labels = {

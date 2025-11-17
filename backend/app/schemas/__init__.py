@@ -38,24 +38,20 @@ __all__ = [
     "CreateUserRequest",
     "UpdateUserRequest",
     "UserResponse",
-
     # Video
     "CreateVideoRequest",
     "UpdateVideoRequest",
     "VideoResponse",
-
     # EncryptionKey
     "EncryptionKeyResponse",
     "CreateEncryptionKeyRequest",
     "UpdateEncryptionKeyRequest",
     "EncryptionKeyFullResponse",
-
     # VideoPermission
     "VideoPermissionResponse",
     "CreateVideoPermissionRequest",
     "UpdateVideoPermissionRequest",
     "VideoPermissionFullResponse",
-
     # Storage
     "UploadURLResponse",
     "DownloadURLResponse",

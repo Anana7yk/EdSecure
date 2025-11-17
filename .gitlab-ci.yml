@@ -1,0 +1,34 @@
+# ...existing code...
+image: python:3.11-slim
+
+stages:
+  - lint
+  - test
+
+before_script:
+  - python -V
+  - pip install --upgrade pip
+  - pip install -r requirements.txt || true
+  - pip install -r requirements-dev.txt || true
+
+lint:
+  stage: lint
+  script:
+    - echo "Линтер: заготовка. Настроим black в следующем шаге."
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+    - when: never
+
+test:
+  stage: test
+  script:
+    - echo "Тесты: заготовка. Настроим pytest и базу в следующих шагах."
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+    - when: never

@@ -24,7 +24,9 @@ class JWTHandler:
     ):
         self.secret_key = secret_key or getattr(settings, "JWT_SECRET_KEY", "change-me")
         self.algorithm = algorithm or getattr(settings, "ALGORITHM", "HS256")
-        self.expiration_hours = expiration_hours or getattr(settings, "JWT_EXPIRATION_HOURS", 24)
+        self.expiration_hours = expiration_hours or getattr(
+            settings, "JWT_EXPIRATION_HOURS", 24
+        )
 
     def generate_token(
         self,

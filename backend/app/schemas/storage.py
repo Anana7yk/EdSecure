@@ -3,17 +3,13 @@ from pydantic import BaseModel, Field
 
 class UploadURLResponse(BaseModel):
     upload_url: str = Field(
-        ...,
-        description="Временная ссылка для загрузки файла в хранилище."
+        ..., description="Временная ссылка для загрузки файла в хранилище."
     )
-    file_id: str = Field(
-        ...,
-        description="Уникальный идентификатор файла в хранилище."
-    )
+    file_id: str = Field(..., description="Уникальный идентификатор файла в хранилище.")
     method: str = Field(
         default="PUT",
         description="HTTP-метод, который используется для загрузки файла.",
-        example="PUT"
+        example="PUT",
     )
 
     model_config = {
@@ -23,13 +19,12 @@ class UploadURLResponse(BaseModel):
 
 class DownloadURLResponse(BaseModel):
     download_url: str = Field(
-        ...,
-        description="Временная ссылка для скачивания файла из хранилища."
+        ..., description="Временная ссылка для скачивания файла из хранилища."
     )
     filename: str = Field(
         ...,
         description="Имя файла, которое будет предложено при скачивании.",
-        example="video.mp4"
+        example="video.mp4",
     )
 
     model_config = {
