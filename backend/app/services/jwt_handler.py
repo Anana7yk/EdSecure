@@ -1,10 +1,9 @@
-# ...existing code...
 import jwt
 import datetime
 from datetime import timezone, timedelta
 from typing import Optional, Dict, Any
-from app.core.config import settings
 from uuid import UUID as _UUID
+from app.core.config import settings
 
 
 class JWTHandler:

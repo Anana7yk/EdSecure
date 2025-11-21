@@ -6,9 +6,6 @@ from app.db.session import get_db
 from app.models import User
 from app.schemas import CreateUserRequest, UserResponse
 from app.services.jwt_handler import jwt_handler
-from app.core.security import get_password_hash
-from app.models.user import User
-from app.schemas.user import CreateUserRequest, UserResponse
 from app.core.security import get_password_hash, verify_password
 
 
