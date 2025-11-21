@@ -9,7 +9,7 @@
 ## Запуск
 
 ```bash
-sudo docker compose build backend
+sudo docker compose build --no-cache backend
 sudo docker compose up -d
 ```
 
