@@ -6,6 +6,8 @@ from app.schemas.user import (
     CreateUserRequest,
     UpdateUserRequest,
     UserResponse,
+    UserCreate,
+    UserUpdate,
 )
 
 from app.schemas.video import (
@@ -36,6 +38,8 @@ __all__ = [
     "CreateUserRequest",
     "UpdateUserRequest",
     "UserResponse",
+    "UserCreate",
+    "UserUpdate",
     # Video
     "CreateVideoRequest",
     "UpdateVideoRequest",
