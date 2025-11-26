@@ -29,6 +29,8 @@ DEFAULT_ENV = {
 for k, v in DEFAULT_ENV.items():
     os.environ.setdefault(k, v)
 
+os.environ["PYTEST_RUNNING"] = "1"
+
 
 # --- Подмена MinIO-сервиса, чтобы при импорте приложения не происходили сетевые обращения ---
 class _DummyMinioClient:
