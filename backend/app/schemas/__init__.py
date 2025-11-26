@@ -15,8 +15,8 @@ from app.schemas.video import (
 )
 
 from app.schemas.video_permission import (
-    CreateVideoPermissionRequest,
-    UpdateVideoPermissionRequest,
+    CreateVideoPermission,
+    UpdateVideoPermission,
     VideoPermissionResponse,
 )
 
@@ -46,8 +46,8 @@ __all__ = [
     "UpdateEncryptionKeyRequest",
     # VideoPermission
     "VideoPermissionResponse",
-    "CreateVideoPermissionRequest",
-    "UpdateVideoPermissionRequest",
+    "CreateVideoPermission",
+    "UpdateVideoPermission",
     # Storage
     "UploadURLResponse",
     "DownloadURLResponse",

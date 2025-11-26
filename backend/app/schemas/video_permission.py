@@ -1,9 +1,10 @@
 from typing import Optional
 from uuid import UUID
 from pydantic import BaseModel, Field
+from datetime import datetime
 
 
-class CreateVideoPermissionRequest(BaseModel):
+class CreateVideoPermission(BaseModel):
     """Схема для создания прав доступа к видео"""
 
     user_id: UUID = Field(..., description="UUID пользователя, которому выдаются права")
@@ -14,13 +15,19 @@ class CreateVideoPermissionRequest(BaseModel):
     can_download: bool = Field(
         False, description="Можно ли скачивать видео", example=False
     )
+    valid_from: Optional[datetime] = Field(
+        None, description="Дата и время начала действия права"
+    )
+    valid_until: Optional[datetime] = Field(
+        None, description="Дата и время окончания действия права"
+    )
 
     model_config = {
         "extra": "forbid",
     }
 
 
-class UpdateVideoPermissionRequest(BaseModel):
+class UpdateVideoPermission(BaseModel):
     """Схема для обновления прав доступа к видео"""
 
     can_view: Optional[bool] = Field(
@@ -28,6 +35,12 @@ class UpdateVideoPermissionRequest(BaseModel):
     )
     can_download: Optional[bool] = Field(
         None, description="Можно ли скачивать видео", example=False
+    )
+    valid_from: Optional[datetime] = Field(
+        None, description="Дата и время начала действия права"
+    )
+    valid_until: Optional[datetime] = Field(
+        None, description="Дата и время окончания действия права"
     )
 
     model_config = {
@@ -47,6 +60,12 @@ class VideoPermissionResponse(BaseModel):
     )
     user_id: UUID = Field(..., description="UUID пользователя")
     video_id: UUID = Field(..., description="UUID видео")
+    valid_from: Optional[datetime] = Field(
+        None, description="Дата и время начала действия права"
+    )
+    valid_until: Optional[datetime] = Field(
+        None, description="Дата и время окончания действия права"
+    )
 
     model_config = {
         "from_attributes": True,
