@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field, EmailStr, ConfigDict
 from app.models import UserRole
 
 
-class CreateUserRequest(BaseModel):
+class UserCreate(BaseModel):
     """Схема для создания нового пользователя"""
 
     first_name: str = Field(..., description="Имя пользователя", example="Ivan")
@@ -28,7 +28,7 @@ class CreateUserRequest(BaseModel):
     }
 
 
-class UpdateUserRequest(BaseModel):
+class UserUpdate(BaseModel):
     """Схема для обновления данных пользователя"""
 
     first_name: Optional[str] = Field(
@@ -77,5 +77,5 @@ class UserResponse(BaseModel):
 
 
 # Aliases для соответствия требованиям CRUD API
-UserCreate = CreateUserRequest
-UserUpdate = UpdateUserRequest
+UserCreate = UserCreate
+UserUpdate = UserUpdate

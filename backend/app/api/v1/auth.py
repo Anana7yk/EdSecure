@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models import User
-from app.schemas import CreateUserRequest, UserResponse
+from app.schemas import UserCreate, UserResponse
 from app.services.jwt_handler import jwt_handler
 from app.core.security import get_password_hash, verify_password
 from app.api.v1.dependencies import get_current_user, oauth2_scheme
@@ -16,7 +16,7 @@ router = APIRouter(tags=["authentication"])
 @router.post(
     "/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED
 )
-def register(request: CreateUserRequest, db: Session = Depends(get_db)):
+def register(request: UserCreate, db: Session = Depends(get_db)):
     existing = (
         db.execute(select(User).where(User.email == request.email)).scalars().first()
     )
