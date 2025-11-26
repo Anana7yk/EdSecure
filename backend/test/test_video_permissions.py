@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import pytest
 
 from uuid import UUID
@@ -133,7 +133,7 @@ def test_check_access_time_window(db: Session):
     video = _create_video(db, owner=owner)
 
     # даём право, но только с завтрашней даты (т.е. сейчас ещё не действительно)
-    tomorrow = datetime.now() + timedelta(days=1)
+    tomorrow = datetime.now(timezone.utc) + timedelta(days=1)
     req = CreateVideoPermission(
         user_id=target.id,
         video_id=video.id,
@@ -194,6 +194,7 @@ def test_list_permissions_only_owner_or_admin(db: Session):
     # убедимся, что это HTTPException с кодом 403
     assert getattr(exc.value, "status_code", None) == 403
 
+
 def test_grant_permission_invalid_dates(db: Session):
     owner = _create_user(db)
     target = _create_user(db)
@@ -204,8 +205,8 @@ def test_grant_permission_invalid_dates(db: Session):
         video_id=video.id,
         can_view=True,
         can_download=True,
-        valid_from=datetime.now() + timedelta(days=1),
-        valid_until=datetime.now()  # valid_from > valid_until
+        valid_from=datetime.now(timezone.utc) + timedelta(days=1),
+        valid_until=datetime.now(timezone.utc),  # valid_from > valid_until
     )
 
     # Ожидаем HTTPException с кодом 400

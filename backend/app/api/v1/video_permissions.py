@@ -1,6 +1,6 @@
 from typing import List, Optional
 from uuid import UUID
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status, Response
 from sqlalchemy.orm import Session
 
@@ -183,12 +183,19 @@ def check_access(
     if not perm:
         return {"can_view": False, "can_download": False}
 
-    now = datetime.now()
-
+    now = datetime.now(timezone.utc)
     valid_time = True
-    if perm.valid_from and perm.valid_from > now:
+    # приведение к UTC для совместимости с SQLite и Postgres (в тестах разные бд)
+    perm_from = perm.valid_from
+    perm_until = perm.valid_until
+    if perm_from and perm_from.tzinfo is None:
+        perm_from = perm_from.replace(tzinfo=timezone.utc)
+    if perm_until and perm_until.tzinfo is None:
+        perm_until = perm_until.replace(tzinfo=timezone.utc)
+
+    if perm_from and perm_from > now:
         valid_time = False
-    if perm.valid_until and perm.valid_until < now:
+    if perm_until and perm_until < now:
         valid_time = False
 
     can_view = bool(perm.can_view and valid_time)
