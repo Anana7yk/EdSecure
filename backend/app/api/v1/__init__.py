@@ -13,7 +13,9 @@ def _include_routers():
     api_router.include_router(auth_router, prefix="/auth", tags=["authentication"])
     api_router.include_router(storage_router, prefix="/storage", tags=["storage"])
     api_router.include_router(users_router, prefix="/users", tags=["users"])
-    api_router.include_router(permissions_router, prefix="/videos", tags=["video_permissions"])
+    api_router.include_router(
+        permissions_router, prefix="/videos", tags=["video_permissions"]
+    )
 
 
 _include_routers()

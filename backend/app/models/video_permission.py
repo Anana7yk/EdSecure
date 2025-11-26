@@ -30,5 +30,5 @@ class VideoPermission(Base):
     video = relationship("Video", back_populates="permissions")
 
     __table_args__ = (
-        UniqueConstraint('user_id', 'video_id', name='unique_user_video'),
+        UniqueConstraint("user_id", "video_id", name="unique_user_video"),
     )

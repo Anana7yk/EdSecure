@@ -4,7 +4,15 @@ from app.models import VideoPermission
 
 
 class VideoPermissionAdmin(ModelView, model=VideoPermission):
-    column_list = ["id", "video", "user", "can_edit", "can_delete", "valid_from", "valid_until"]
+    column_list = [
+        "id",
+        "video",
+        "user",
+        "can_edit",
+        "can_delete",
+        "valid_from",
+        "valid_until",
+    ]
     column_searchable_list = []
     column_sortable_list = ["id", "valid_from", "valid_until"]
     column_default_sort = ("id", True)

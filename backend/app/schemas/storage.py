@@ -9,7 +9,7 @@ class UploadURLResponse(BaseModel):
     method: str = Field(
         default="PUT",
         description="HTTP-метод, который используется для загрузки файла.",
-        example="PUT",
+        json_schema_extra={"example": "PUT"},
     )
 
     model_config = {
@@ -24,7 +24,7 @@ class DownloadURLResponse(BaseModel):
     filename: str = Field(
         ...,
         description="Имя файла, которое будет предложено при скачивании.",
-        example="video.mp4",
+        json_schema_extra={"example": "video.mp4"},
     )
 
     model_config = {
