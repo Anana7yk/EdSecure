@@ -8,8 +8,8 @@ class MinIOService:
     def __init__(self):
         self.client = Minio(  # экземпляр клиента MinIO
             settings.MINIO_ENDPOINT,  # URL сервера MinIO
-            access_key=settings.MINIO_ACCESS_KEY,
-            secret_key=settings.MINIO_SECRET_KEY,
+            access_key=settings.MINIO_ROOT_USER,
+            secret_key=settings.MINIO_ROOT_PASSWORD,
             secure=False,  # используем HTTP а не HTTPS
         )
         self.bucket_name = settings.MINIO_BUCKET_NAME

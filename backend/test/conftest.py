@@ -10,8 +10,8 @@ DEFAULT_ENV = {
     "START": "local",
     # MinIO (заглушки в тестах)
     "MINIO_ENDPOINT": "localhost:9000",
-    "MINIO_ACCESS_KEY": "minioadmin",
-    "MINIO_SECRET_KEY": "minioadmin",
+    "MINIO_ROOT_USER": "minioadmin",
+    "MINIO_ROOT_PASSWORD": "minioadmin",
     "MINIO_BUCKET_NAME": "mybucket",
     # JWT / security
     "JWT_SECRET_KEY": "test-jwt-secret",

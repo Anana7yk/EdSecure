@@ -8,8 +8,8 @@ class Settings(BaseSettings):
 
     # # MinIO
     # MINIO_ENDPOINT: str = os.getenv("MINIO_ENDPOINT", "localhost:9000")
-    # MINIO_ACCESS_KEY: str = os.getenv("MINIO_ACCESS_KEY", "minioadmin")
-    # MINIO_SECRET_KEY: str = os.getenv("MINIO_SECRET_KEY", "minioadmin")
+    # MINIO_ROOT_USER: str = os.getenv("MINIO_ROOT_USER", "minioadmin")
+    # MINIO_ROOT_PASSWORD: str = os.getenv("MINIO_ROOT_PASSWORD", "minioadmin")
     # MINIO_BUCKET_NAME: str = os.getenv("MINIO_BUCKET_NAME", "mybucket")
 
     # # JWT
@@ -21,8 +21,8 @@ class Settings(BaseSettings):
     START: str
 
     MINIO_ENDPOINT: str
-    MINIO_ACCESS_KEY: str
-    MINIO_SECRET_KEY: str
+    MINIO_ROOT_USER: str
+    MINIO_ROOT_PASSWORD: str
     MINIO_BUCKET_NAME: str
 
     JWT_SECRET_KEY: str
