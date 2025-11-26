@@ -73,4 +73,3 @@ class AuthMiddleware(BaseHTTPMiddleware):
         request.state.user_role = info.get("role")
 
         return await call_next(request)
-

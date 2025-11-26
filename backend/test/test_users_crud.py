@@ -92,7 +92,9 @@ class TestCreateUser:
         assert "id" in data
         assert "pass_hash" not in data  # Пароль не должен быть в ответе
 
-    def test_create_user_duplicate_email(self, test_client: TestClient, auth_token: str):
+    def test_create_user_duplicate_email(
+        self, test_client: TestClient, auth_token: str
+    ):
         """Попытка создать пользователя с существующим email"""
         # Создаем первого пользователя
         test_client.post(
@@ -334,7 +336,9 @@ class TestUpdateUser:
         )
         assert response.status_code == 404
 
-    def test_update_user_duplicate_email(self, test_client: TestClient, auth_token: str):
+    def test_update_user_duplicate_email(
+        self, test_client: TestClient, auth_token: str
+    ):
         """Попытка обновить email на уже существующий"""
         # Создаем двух пользователей
         user1_response = test_client.post(
@@ -529,4 +533,3 @@ class TestEdgeCases:
         data = response.json()
         assert data["email"] == "ivan@example.com"
         assert data["first_name"] == "IvanUpdated"
-
