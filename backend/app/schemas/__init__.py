@@ -12,20 +12,18 @@ from app.schemas.video import (
     CreateVideoRequest,
     UpdateVideoRequest,
     VideoResponse,
-    EncryptionKeyResponse,
-    VideoPermissionResponse,
 )
 
 from app.schemas.video_permission import (
     CreateVideoPermissionRequest,
     UpdateVideoPermissionRequest,
-    VideoPermissionResponse as VideoPermissionFullResponse,
+    VideoPermissionResponse,
 )
 
 from app.schemas.encryption_key import (
     CreateEncryptionKeyRequest,
     UpdateEncryptionKeyRequest,
-    EncryptionKeyResponse as EncryptionKeyFullResponse,
+    EncryptionKeyResponse,
 )
 
 from app.schemas.storage import (
@@ -46,12 +44,10 @@ __all__ = [
     "EncryptionKeyResponse",
     "CreateEncryptionKeyRequest",
     "UpdateEncryptionKeyRequest",
-    "EncryptionKeyFullResponse",
     # VideoPermission
     "VideoPermissionResponse",
     "CreateVideoPermissionRequest",
     "UpdateVideoPermissionRequest",
-    "VideoPermissionFullResponse",
     # Storage
     "UploadURLResponse",
     "DownloadURLResponse",
