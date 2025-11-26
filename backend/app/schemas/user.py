@@ -67,6 +67,4 @@ class UserResponse(BaseModel):
     )
     role: UserRole = Field(..., description="Роль пользователя", example="user")
 
-    model_config = ConfigDict(
-        from_attributes=True, extra="ignore"
-    )
+    model_config = ConfigDict(from_attributes=True, extra="ignore")
