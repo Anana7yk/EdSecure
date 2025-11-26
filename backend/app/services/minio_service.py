@@ -2,6 +2,7 @@ from minio import Minio  # основной класс клиента MinIO
 from minio.error import S3Error
 from datetime import timedelta
 from app.core.config import settings
+import os
 
 
 class MinIOService:
@@ -90,5 +91,6 @@ class MinIOService:
             raise
 
 
-# Синглтон экземпляр
-minio_service = MinIOService()  # экземпляр сервиса MinIO
+# Синглтон экземпляр создаётся только если не тестовая среда
+if not os.environ.get("PYTEST_RUNNING"):  # эту переменную можно установить в conftest.py для pytest
+    minio_service = MinIOService()  # экземпляр сервиса MinIO
