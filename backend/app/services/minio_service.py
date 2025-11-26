@@ -5,13 +5,16 @@ from app.core.config import settings
 
 
 class MinIOService:
-    def __init__(self):
-        self.client = Minio(  # экземпляр клиента MinIO
-            settings.MINIO_ENDPOINT,  # URL сервера MinIO
-            access_key=settings.MINIO_ACCESS_KEY,
-            secret_key=settings.MINIO_SECRET_KEY,
-            secure=False,  # используем HTTP а не HTTPS
-        )
+    def __init__(self, client=None):
+        if client is not None:
+            self.client = client
+        else:
+            self.client = Minio(
+                settings.MINIO_ENDPOINT,
+                access_key=settings.MINIO_ACCESS_KEY,
+                secret_key=settings.MINIO_SECRET_KEY,
+                secure=False,
+            )
         self.bucket_name = settings.MINIO_BUCKET_NAME
         self._ensure_bucket_exists()
 
@@ -52,6 +55,35 @@ class MinIOService:
             return True
         except S3Error:
             return False
+
+    def upload_file(self, object_name: str, data, length: int, content_type: str) -> None:
+        """Загружает файл в MinIO через бэкэнд"""
+        try:
+            self.client.put_object(self.bucket_name, object_name, data, length, content_type=content_type)
+        except S3Error as e:
+            print(f"Ошибка при загрузке файла через бэкэнд: {e}")
+            raise
+
+    def get_object(self, object_name: str):
+        """Получает объект из MinIO через бэкэнд"""
+        try:
+            return self.client.get_object(self.bucket_name, object_name)
+        except S3Error as e:
+            print(f"Ошибка при получении объекта через бэкэнд: {e}")
+            raise
+
+    def create_bucket(self, bucket_name: str, make_public: bool = False) -> bool:
+        """Создает новый бакет в MinIO. Возвращает True, если бакет был создан, False если уже существовал."""
+        try:
+            if not self.client.bucket_exists(bucket_name):
+                self.client.make_bucket(bucket_name)
+                return True # Бакет был создан
+            else:
+                print(f"Бакет {bucket_name} уже существует.")
+                return False # Бакет уже существовал
+        except S3Error as e:
+            print(f"Ошибка при создании бакета '{bucket_name}': {e}")
+            raise
 
 
 # Синглтон экземпляр
