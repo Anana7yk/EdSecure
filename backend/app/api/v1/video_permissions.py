@@ -84,8 +84,10 @@ def grant_permission(
 
     db.commit()
     db.refresh(current)
+    pyd = VideoPermissionResponse.model_validate(current)  # получаем Pydantic-модель
+    json_str = pyd.model_dump_json()
     return Response(
-        content=current.json(), media_type="application/json", status_code=return_status
+        content=json_str, media_type="application/json", status_code=return_status
     )
 
 
