@@ -23,7 +23,9 @@ def _unauthorized_response(detail: str) -> JSONResponse:
     """Return JSON response that mirrors FastAPI HTTPException payload."""
     headers = {"WWW-Authenticate": "Bearer"}
     return JSONResponse(
-        status_code=status.HTTP_401_UNAUTHORIZED, content={"detail": detail}, headers=headers
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        content={"detail": detail},
+        headers=headers,
     )
 
 

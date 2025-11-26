@@ -71,6 +71,11 @@ def get_auth_headers(token: str):
     return {"Authorization": f"Bearer {token}"}
 
 
+def unique_email(prefix: str = "user") -> str:
+    """Генерирует уникальный email, чтобы тесты не конфликтовали между собой."""
+    return f"{prefix}_{uuid.uuid4()}@example.com"
+
+
 class TestCreateUser:
     """Тесты для POST /users"""
 
@@ -344,16 +349,18 @@ class TestUpdateUser:
     ):
         """Попытка обновить email на уже существующий"""
         # Создаем двух пользователей
+        user1_email = unique_email("user1")
         user1_response = test_client.post(
             "/api/v1/users",
             json={
                 "first_name": "User1",
                 "last_name": "Last1",
-                "email": "user1@example.com",
+                "email": user1_email,
                 "password": "password123",
             },
             headers=get_auth_headers(auth_token),
         )
+        assert user1_response.status_code == 201, user1_response.text
         user1_id = user1_response.json()["id"]
 
         user2_response = test_client.post(
@@ -361,17 +368,18 @@ class TestUpdateUser:
             json={
                 "first_name": "User2",
                 "last_name": "Last2",
-                "email": "user2@example.com",
+                "email": unique_email("user2"),
                 "password": "password123",
             },
             headers=get_auth_headers(auth_token),
         )
+        assert user2_response.status_code == 201, user2_response.text
         user2_id = user2_response.json()["id"]
 
         # Пытаемся изменить email второго пользователя на email первого
         response = test_client.put(
             f"/api/v1/users/{user2_id}",
-            json={"email": "user1@example.com"},
+            json={"email": user1_email},
             headers=get_auth_headers(auth_token),
         )
         assert response.status_code == 400
