@@ -65,7 +65,7 @@ def login_for_access_token_get(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Неверные учётные данные"
         )
 
-    token = jwt_handler.generate_token(user_id=user.id, role="admin", email=user.email)
+    token = jwt_handler.generate_token(user_id=user.id, role=user.role, email=user.email)
     return {"access_token": token, "token_type": "bearer"}
 
 
@@ -91,7 +91,7 @@ def login_for_access_token(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Неверные учётные данные"
         )
 
-    token = jwt_handler.generate_token(user_id=user.id, role="admin", email=user.email)
+    token = jwt_handler.generate_token(user_id=user.id, role=user.role, email=user.email)
     return {"access_token": token, "token_type": "bearer"}
 
 
