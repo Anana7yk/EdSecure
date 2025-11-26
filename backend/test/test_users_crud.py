@@ -1,3 +1,5 @@
+import uuid
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -320,7 +322,8 @@ class TestUpdateUser:
         from app.models import User
         from sqlalchemy import select
 
-        user = db.execute(select(User).where(User.id == user_id)).scalars().first()
+        user_uuid = uuid.UUID(user_id)
+        user = db.execute(select(User).where(User.id == user_uuid)).scalars().first()
         assert user is not None
         assert verify_password("newpassword123", user.pass_hash)
 

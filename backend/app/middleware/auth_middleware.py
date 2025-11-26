@@ -1,7 +1,7 @@
-from fastapi import Request, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import Request, status
+from fastapi.responses import JSONResponse
+from fastapi.security import HTTPBearer
 from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.responses import Response
 from app.services.jwt_handler import jwt_handler
 
 # Публичные пути, которые не требуют авторизации
@@ -17,6 +17,14 @@ PUBLIC_PATHS = {
 }
 
 security = HTTPBearer()
+
+
+def _unauthorized_response(detail: str) -> JSONResponse:
+    """Return JSON response that mirrors FastAPI HTTPException payload."""
+    headers = {"WWW-Authenticate": "Bearer"}
+    return JSONResponse(
+        status_code=status.HTTP_401_UNAUTHORIZED, content={"detail": detail}, headers=headers
+    )
 
 
 class AuthMiddleware(BaseHTTPMiddleware):
@@ -37,36 +45,20 @@ class AuthMiddleware(BaseHTTPMiddleware):
         # Для всех остальных путей проверяем наличие токена
         authorization = request.headers.get("Authorization")
         if not authorization:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Токен авторизации отсутствует",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
+            return _unauthorized_response("Токен авторизации отсутствует")
 
         # Извлекаем токен из заголовка
         try:
             scheme, token = authorization.split(" ", 1)
             if scheme.lower() != "bearer":
-                raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Неверная схема авторизации",
-                    headers={"WWW-Authenticate": "Bearer"},
-                )
+                return _unauthorized_response("Неверная схема авторизации")
         except ValueError:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Неверный формат заголовка Authorization",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
+            return _unauthorized_response("Неверный формат заголовка Authorization")
 
         # Валидируем токен
         info = jwt_handler.read_user(token)
         if not info or info.get("user_id") is None:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Невалидный или просроченный токен",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
+            return _unauthorized_response("Невалидный или просроченный токен")
 
         # Добавляем информацию о пользователе в request.state для использования в endpoints
         request.state.user_id = info.get("user_id")
