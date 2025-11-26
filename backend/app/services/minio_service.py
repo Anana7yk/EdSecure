@@ -92,5 +92,7 @@ class MinIOService:
 
 
 # Синглтон экземпляр создаётся только если не тестовая среда
-if not os.environ.get("PYTEST_RUNNING"):  # эту переменную можно установить в conftest.py для pytest
+if not os.environ.get(
+    "PYTEST_RUNNING"
+):  # эту переменную можно установить в conftest.py для pytest
     minio_service = MinIOService()  # экземпляр сервиса MinIO

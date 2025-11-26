@@ -31,6 +31,7 @@ for k, v in DEFAULT_ENV.items():
 
 os.environ["PYTEST_RUNNING"] = "1"
 
+
 # --- Подмена MinIO-сервиса, чтобы при импорте приложения не происходили сетевые обращения ---
 class _DummyMinioClient:
     def bucket_exists(self, bucket):
