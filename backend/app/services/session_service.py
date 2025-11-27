@@ -36,6 +36,7 @@ class SessionService:
             decode_responses=True,
             socket_connect_timeout=5,
             socket_timeout=5,
+            retry_on_timeout=True,
         )
         self.session_ttl = session_ttl
         self.session_prefix = "session:"
