@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 from app.models.video import Video, VideoStatus
 from typing import Optional
 import logging
+from uuid import UUID
 
 logger = logging.getLogger(__name__)
 
@@ -13,6 +14,7 @@ class PlaybackService:
     def get_video_by_id(self, video_id: str) -> Optional[Video]:
         """Получить видео по ID"""
         try:
+            video_uuid = UUID(video_id)
             return self.db.query(Video).filter(Video.id == video_id).first()
         except Exception as e:
             logger.error(f"Error getting video {video_id}: {e}")
