@@ -3,22 +3,13 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    # # Database
-    # DATABASE_URL: str = os.getenv("DATABASE_URL")
-
-    # # MinIO
-    # MINIO_ENDPOINT: str = os.getenv("MINIO_ENDPOINT", "localhost:9000")
-    # MINIO_ROOT_USER: str = os.getenv("MINIO_ROOT_USER", "minioadmin")
-    # MINIO_ROOT_PASSWORD: str = os.getenv("MINIO_ROOT_PASSWORD", "minioadmin")
-    # MINIO_BUCKET_NAME: str = os.getenv("MINIO_BUCKET_NAME", "mybucket")
-
-    # # JWT
-    # JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "secret")
-    # ALGORITHM: str = "HS256"
-
     DATABASE_URL: str
     DATABASE_URL_LOCAL: str
     START: str
+
+    ADMIN_PASSWORD: str
+    ADMIN_LOGIN: str
+    ADMIN_SECRET_KEY: str
 
     MINIO_ENDPOINT: str
     MINIO_ACCESS_KEY: str
