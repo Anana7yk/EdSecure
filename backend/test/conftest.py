@@ -79,6 +79,7 @@ from app.models import Base
 # In-memory SQLite для тестов
 TEST_DATABASE_URL = "sqlite:///:memory:"
 
+
 @pytest.fixture(scope="function")
 def client():
     """Test client с изолированной in-memory БД"""
@@ -88,11 +89,11 @@ def client():
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
-    
+
     # Создаем таблицы
     Base.metadata.create_all(bind=engine)
     TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-    
+
     # Переопределяем зависимость БД
     def override_get_db():
         try:
@@ -100,12 +101,12 @@ def client():
             yield db
         finally:
             db.close()
-    
+
     app.dependency_overrides[get_db] = override_get_db
-    
+
     # Создаем клиент
     with TestClient(app) as test_client:
         yield test_client
-    
+
     # Восстанавливаем оригинальную зависимость
     app.dependency_overrides.clear()

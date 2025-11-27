@@ -1,5 +1,6 @@
 from dotenv import load_dotenv
-load_dotenv() 
+
+load_dotenv()
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
@@ -23,6 +24,7 @@ app.add_middleware(AuthMiddleware)
 # Подключаем роутеры API
 app.include_router(api_router, prefix="/api/v1")
 app.include_router(playback_router, prefix="/api/v1")
+
 
 @app.get("/")
 async def read_root():
