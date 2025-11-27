@@ -15,7 +15,7 @@ class PlaybackService:
         """Получить видео по ID"""
         try:
             video_uuid = UUID(video_id)
-            return self.db.query(Video).filter(Video.id == video_id).first()
+            return self.db.query(Video).filter(Video.id == video_uuid).first()
         except Exception as e:
             logger.error(f"Error getting video {video_id}: {e}")
             return None

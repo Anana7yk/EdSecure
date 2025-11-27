@@ -34,27 +34,27 @@ class TestPlaybackFinal:
         mock_video.id = video_id
         mock_video.status = VideoStatus.ready
 
-        mock_db.query.return_value.filter.return_value.first.return_value = mock_video
-
         with patch("app.db.session.get_db", return_value=iter([mock_db])):
-            response = client.get(f"/api/v1/play/{video_id}/manifest", headers=headers)
+            with patch("app.services.playback_service.PlaybackService.get_video_by_id", return_value=mock_video):
+                with patch("app.services.playback_service.PlaybackService.get_manifest_url", return_value="http://test-manifest.url"):
+                    response = client.get(f"/api/v1/play/{video_id}/manifest", headers=headers)
 
-            assert response.status_code == 200
-            data = response.json()
-            assert data["status"] == "success"
-            assert data["video_id"] == str(video_id)
-            assert "manifest_url" in data
+                    assert response.status_code == 200
+                    data = response.json()
+                    assert data["status"] == "success"
+                    assert data["video_id"] == str(video_id)
+                    assert data["manifest_url"] == "http://test-manifest.url"
 
     def test_manifest_not_found(self, client, mock_db, headers):
         """Видео не найдено"""
-        mock_db.query.return_value.filter.return_value.first.return_value = None
+        video_id = uuid4()
 
         with patch("app.db.session.get_db", return_value=iter([mock_db])):
-            video_id = uuid4()
-            response = client.get(f"/api/v1/play/{video_id}/manifest", headers=headers)
+            with patch("app.services.playback_service.PlaybackService.get_video_by_id", return_value=None):
+                response = client.get(f"/api/v1/play/{video_id}/manifest", headers=headers)
 
-            assert response.status_code == 404
-            assert response.json()["error"] == "VIDEO_NOT_FOUND"
+                assert response.status_code == 404
+                assert response.json()["detail"]["error"] == "VIDEO_NOT_FOUND"
 
     def test_manifest_not_ready(self, client, mock_db, headers):
         """Видео не готово"""
@@ -63,13 +63,12 @@ class TestPlaybackFinal:
         mock_video.id = video_id
         mock_video.status = VideoStatus.processing
 
-        mock_db.query.return_value.filter.return_value.first.return_value = mock_video
-
         with patch("app.db.session.get_db", return_value=iter([mock_db])):
-            response = client.get(f"/api/v1/play/{video_id}/manifest", headers=headers)
+            with patch("app.services.playback_service.PlaybackService.get_video_by_id", return_value=mock_video):
+                response = client.get(f"/api/v1/play/{video_id}/manifest", headers=headers)
 
-            assert response.status_code == 403
-            assert response.json()["error"] == "VIDEO_NOT_READY"
+                assert response.status_code == 403
+                assert response.json()["detail"]["error"] == "VIDEO_NOT_READY"
 
     def test_thumbnail_success(self, client, mock_db, mock_minio, headers):
         """Успешное получение thumbnail"""
@@ -78,24 +77,24 @@ class TestPlaybackFinal:
         mock_video.id = video_id
         mock_video.status = VideoStatus.ready
 
-        mock_db.query.return_value.filter.return_value.first.return_value = mock_video
-
         with patch("app.db.session.get_db", return_value=iter([mock_db])):
-            response = client.get(f"/api/v1/thumbnails/{video_id}", headers=headers)
+            with patch("app.services.playback_service.PlaybackService.get_video_by_id", return_value=mock_video):
+                with patch("app.services.playback_service.PlaybackService.get_thumbnail_url", return_value="http://test-thumbnail.url"):
+                    response = client.get(f"/api/v1/thumbnails/{video_id}", headers=headers)
 
-            assert response.status_code == 200
-            data = response.json()
-            assert data["status"] == "success"
-            assert data["video_id"] == str(video_id)
-            assert "thumbnail_url" in data
+                    assert response.status_code == 200
+                    data = response.json()
+                    assert data["status"] == "success"
+                    assert data["video_id"] == str(video_id)
+                    assert data["thumbnail_url"] == "http://test-thumbnail.url"
 
     def test_thumbnail_not_found(self, client, mock_db, headers):
         """Видео для thumbnail не найдено"""
-        mock_db.query.return_value.filter.return_value.first.return_value = None
+        video_id = uuid4()
 
         with patch("app.db.session.get_db", return_value=iter([mock_db])):
-            video_id = uuid4()
-            response = client.get(f"/api/v1/thumbnails/{video_id}", headers=headers)
+            with patch("app.services.playback_service.PlaybackService.get_video_by_id", return_value=None):
+                response = client.get(f"/api/v1/thumbnails/{video_id}", headers=headers)
 
-            assert response.status_code == 404
-            assert response.json()["error"] == "VIDEO_NOT_FOUND"
+                assert response.status_code == 404
+                assert response.json()["detail"]["error"] == "VIDEO_NOT_FOUND"
