@@ -35,9 +35,17 @@ class TestPlaybackFinal:
         mock_video.status = VideoStatus.ready
 
         with patch("app.db.session.get_db", return_value=iter([mock_db])):
-            with patch("app.services.playback_service.PlaybackService.get_video_by_id", return_value=mock_video):
-                with patch("app.services.playback_service.PlaybackService.get_manifest_url", return_value="http://test-manifest.url"):
-                    response = client.get(f"/api/v1/play/{video_id}/manifest", headers=headers)
+            with patch(
+                "app.services.playback_service.PlaybackService.get_video_by_id",
+                return_value=mock_video,
+            ):
+                with patch(
+                    "app.services.playback_service.PlaybackService.get_manifest_url",
+                    return_value="http://test-manifest.url",
+                ):
+                    response = client.get(
+                        f"/api/v1/play/{video_id}/manifest", headers=headers
+                    )
 
                     assert response.status_code == 200
                     data = response.json()
@@ -50,8 +58,13 @@ class TestPlaybackFinal:
         video_id = uuid4()
 
         with patch("app.db.session.get_db", return_value=iter([mock_db])):
-            with patch("app.services.playback_service.PlaybackService.get_video_by_id", return_value=None):
-                response = client.get(f"/api/v1/play/{video_id}/manifest", headers=headers)
+            with patch(
+                "app.services.playback_service.PlaybackService.get_video_by_id",
+                return_value=None,
+            ):
+                response = client.get(
+                    f"/api/v1/play/{video_id}/manifest", headers=headers
+                )
 
                 assert response.status_code == 404
                 assert response.json()["detail"]["error"] == "VIDEO_NOT_FOUND"
@@ -64,8 +77,13 @@ class TestPlaybackFinal:
         mock_video.status = VideoStatus.processing
 
         with patch("app.db.session.get_db", return_value=iter([mock_db])):
-            with patch("app.services.playback_service.PlaybackService.get_video_by_id", return_value=mock_video):
-                response = client.get(f"/api/v1/play/{video_id}/manifest", headers=headers)
+            with patch(
+                "app.services.playback_service.PlaybackService.get_video_by_id",
+                return_value=mock_video,
+            ):
+                response = client.get(
+                    f"/api/v1/play/{video_id}/manifest", headers=headers
+                )
 
                 assert response.status_code == 403
                 assert response.json()["detail"]["error"] == "VIDEO_NOT_READY"
@@ -78,9 +96,17 @@ class TestPlaybackFinal:
         mock_video.status = VideoStatus.ready
 
         with patch("app.db.session.get_db", return_value=iter([mock_db])):
-            with patch("app.services.playback_service.PlaybackService.get_video_by_id", return_value=mock_video):
-                with patch("app.services.playback_service.PlaybackService.get_thumbnail_url", return_value="http://test-thumbnail.url"):
-                    response = client.get(f"/api/v1/thumbnails/{video_id}", headers=headers)
+            with patch(
+                "app.services.playback_service.PlaybackService.get_video_by_id",
+                return_value=mock_video,
+            ):
+                with patch(
+                    "app.services.playback_service.PlaybackService.get_thumbnail_url",
+                    return_value="http://test-thumbnail.url",
+                ):
+                    response = client.get(
+                        f"/api/v1/thumbnails/{video_id}", headers=headers
+                    )
 
                     assert response.status_code == 200
                     data = response.json()
@@ -93,7 +119,10 @@ class TestPlaybackFinal:
         video_id = uuid4()
 
         with patch("app.db.session.get_db", return_value=iter([mock_db])):
-            with patch("app.services.playback_service.PlaybackService.get_video_by_id", return_value=None):
+            with patch(
+                "app.services.playback_service.PlaybackService.get_video_by_id",
+                return_value=None,
+            ):
                 response = client.get(f"/api/v1/thumbnails/{video_id}", headers=headers)
 
                 assert response.status_code == 404
