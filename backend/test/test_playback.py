@@ -128,4 +128,5 @@ class TestPlaybackFinal:
                 assert response.status_code == 404
                 assert response.json()["detail"]["error"] == "VIDEO_NOT_FOUND"
 
+
 # aboba otherwise I can't pass black lint
