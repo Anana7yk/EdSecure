@@ -12,8 +12,8 @@ class MinIOService:
         else:
             self.client = Minio(
                 settings.MINIO_ENDPOINT,
-                access_key=settings.MINIO_ACCESS_KEY,
-                secret_key=settings.MINIO_SECRET_KEY,
+                access_key=settings.MINIO_ROOT_USER,
+                secret_key=settings.MINIO_ROOT_PASSWORD,
                 secure=False,
             )
         self.bucket_name = settings.MINIO_BUCKET_NAME
