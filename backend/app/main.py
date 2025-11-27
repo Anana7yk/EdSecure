@@ -19,7 +19,6 @@ app.add_middleware(AuthMiddleware)
 # Подключаем роутеры API
 app.include_router(api_router, prefix="/api/v1")
 
-
 @app.get("/")
 async def read_root():
     return {"message": "FastAPI + PostgreSQL работает!"}
