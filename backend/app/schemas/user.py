@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field, EmailStr, ConfigDict
 from app.models import UserRole
 
 
-class UserCreate(BaseModel):
+class CreateUserRequest(BaseModel):
     """Схема для создания нового пользователя"""
 
     first_name: str = Field(..., description="Имя пользователя", example="Ivan")
@@ -28,7 +28,7 @@ class UserCreate(BaseModel):
     }
 
 
-class UserUpdate(BaseModel):
+class UpdateUserRequest(BaseModel):
     """Схема для обновления данных пользователя"""
 
     first_name: Optional[str] = Field(
@@ -67,4 +67,10 @@ class UserResponse(BaseModel):
     )
     role: UserRole = Field(..., description="Роль пользователя", example="user")
 
-    model_config = ConfigDict(from_attributes=True, extra="ignore")
+    # В версии pydantic 3 будет использоваться только ConfigDict
+    # class Config:
+    #     from_attributes = True  # для работы с ORM моделями
+
+    model_config = ConfigDict(
+        from_attributes=True, extra="ignore"
+    )  # для работы с ORM моделями

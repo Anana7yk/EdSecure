@@ -8,10 +8,6 @@ DEFAULT_ENV = {
     "DATABASE_URL": "sqlite:///:memory:",
     "DATABASE_URL_LOCAL": "sqlite:///:memory:",
     "START": "local",
-    # SQLAdmin
-    "ADMIN_LOGIN": "admin",
-    "ADMIN_PASSWORD": "admin_pass",
-    "ADMIN_SECRET_KEY": "test_admin_key",
     # MinIO (заглушки в тестах)
     "MINIO_ENDPOINT": "localhost:9000",
     "MINIO_ACCESS_KEY": "minioadmin",
@@ -28,8 +24,6 @@ DEFAULT_ENV = {
 }
 for k, v in DEFAULT_ENV.items():
     os.environ.setdefault(k, v)
-
-os.environ["PYTEST_RUNNING"] = "1"
 
 
 # --- Подмена MinIO-сервиса, чтобы при импорте приложения не происходили сетевые обращения ---

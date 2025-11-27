@@ -3,9 +3,9 @@
 """
 
 from app.schemas.user import (
+    CreateUserRequest,
+    UpdateUserRequest,
     UserResponse,
-    UserCreate,
-    UserUpdate,
 )
 
 from app.schemas.video import (
@@ -33,9 +33,9 @@ from app.schemas.storage import (
 
 __all__ = [
     # User
+    "CreateUserRequest",
+    "UpdateUserRequest",
     "UserResponse",
-    "UserCreate",
-    "UserUpdate",
     # Video
     "CreateVideoRequest",
     "UpdateVideoRequest",
