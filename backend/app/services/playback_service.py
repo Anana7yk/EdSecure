@@ -1,6 +1,5 @@
 from sqlalchemy.orm import Session
 from app.models.video import Video, VideoStatus
-from app.services.minio_service import MinIOService
 from typing import Optional
 import logging
 
@@ -25,10 +24,12 @@ class PlaybackService:
     
     def get_manifest_url(self, video_id: str) -> str:
         """Получить presigned URL для HLS manifest"""
+        from app.services.minio_service import MinIOService
         manifest_path = f"videos/{video_id}/manifest.m3u8"
         return MinIOService.generate_download_url(manifest_path, expires_minutes=60)
     
     def get_thumbnail_url(self, video_id: str) -> str:
         """Получить presigned URL для thumbnail"""
+        from app.services.minio_service import MinIOService
         thumbnail_path = f"thumbnails/{video_id}/thumbnail.jpg"
         return MinIOService.generate_download_url(thumbnail_path, expires_minutes=60)
