@@ -15,6 +15,7 @@ services:
       - START=docker
     volumes:
       - ./backend:/app
+      - ${VIDEOS_PATH_HOST}:${VIDEOS_PATH_CONTAINER}
     restart: always
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]

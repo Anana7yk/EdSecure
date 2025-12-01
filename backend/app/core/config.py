@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     MINIO_ROOT_PASSWORD: str
     MINIO_BUCKET_NAME: str
 
+    VIDEOS_PATH_CONTAINER: str
+    VIDEOS_PATH_HOST: str
+
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
 

@@ -1,13 +1,15 @@
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
-
+from fastapi.staticfiles import StaticFiles
 from app.admin.core import setup_admin
 from app.db.session import engine
 from app.models import *
 from app.api.v1 import api_router
+from app.api.frontend import frontend_router
 from app.middleware.auth_middleware import AuthMiddleware
 
 app = FastAPI(title="My App", description="API with SQLAdmin panel", version="1.0.0")
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 Base.metadata.create_all(bind=engine)
 
@@ -18,6 +20,7 @@ app.add_middleware(AuthMiddleware)
 
 # Подключаем роутеры API
 app.include_router(api_router, prefix="/api/v1")
+app.include_router(frontend_router, prefix="/frontend")
 
 
 @app.get("/")

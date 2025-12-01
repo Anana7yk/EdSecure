@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Dev Player - {{ video_id }}</title>
+    <link rel="stylesheet" href="/static/css/player.css">
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.4.12/dist/hls.min.js"></script>
+</head>
+<body>
+
+    <div class="header">
+        <h2>Video ID: {{ video_id }}</h2>
+    </div>
+
+    <div class="video-container" id="videoContainer">
+        <video id="video" preload="auto"></video>
+        
+        <div class="controls">
+            <div class="progress-container" id="progressContainer">
+                <div class="buffer-bar" id="bufferBar"></div>
+                <div class="current-time-bar" id="timeBar"></div>
+            </div>
+
+            <button id="playPauseBtn" title="Play/Pause">▶️</button>
+            
+            <label>Vol:</label>
+            <input type="range" id="volumeRange" min="0" max="1" step="0.1" value="1">
+            
+            <label>Speed:</label>
+            <select id="speedSelect">
+                <option value="0.5">0.5x</option>
+                <option value="1.0" selected>1.0x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2.0">2.0x</option>
+            </select>
+
+            <label>Quality:</label>
+            <select id="qualitySelect">
+                <option value="-1">Auto</option>
+            </select>
+            <span id="currentLevelName" class="level-indicator">(init)</span>
+
+            <div class="time-display">
+                <span id="currentTime">0:00</span> / <span id="duration">0:00</span>
+                <span id="bufferPercent" class="buffer-indicator">[Buf: 0%]</span>
+            </div>
+
+            <button id="fullscreenBtn" title="Fullscreen">🖥️</button>
+        </div>
+    </div>
+
+    <div class="debug-section">
+        <h3>Debug Console</h3>
+        <button id="clearLogBtn">Clear Log</button>
+    </div>
+    <div class="debug-console" id="console"></div>
+
+    <script>
+        // Передаем переменные из Jinja в глобальный scope JS
+        window.videoSrc = "{{ video_url }}";
+        window.videoId = "{{ video_id }}";
+    </script>
+    <script src="/static/js/player.js"></script>
+</body>
+</html>

@@ -41,6 +41,8 @@ class AuthMiddleware(BaseHTTPMiddleware):
             request.url.path in PUBLIC_PATHS
             or request.url.path.startswith("/api/v1/auth/")
             or request.url.path.startswith("/admin")
+            or request.url.path.startswith("/frontend")
+            or request.url.path.startswith("/static")
         ):
             return await call_next(request)
 
