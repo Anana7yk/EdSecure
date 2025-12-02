@@ -49,20 +49,48 @@ print("Metadata:", res["metadata"])
 Этот скрипт есть в scripts/run_video_processing.py
 
 Запуск скрипта
+--------------
 
+По умолчанию скрипт берёт исходные видео из `videos/video_material` и кладёт HLS-артефакты в `videos/hls_material`, создавая отдельную папку для каждого видео.
+
+- Обработать все видео из папки по умолчанию:
 ```bash
-python scripts/run_video_processing.py
+python3 scripts/run_video_processing.py
 ```
 
-После создания ts файлов в папке out_hls запустить сервер
-
-```bash 
-python3 -m http.server 8576 --directory out_hls
+- Обработать один конкретный файл:
+```bash
+python3 scripts/run_video_processing.py --single videos/video_material/example.mp4
 ```
-и проиграть видос в другом терминале
 
+- Указать свои папки (источник и назначение):
+```bash
+python3 scripts/run_video_processing.py --source path/to/input_folder --dest path/to/output_folder
+```
+
+Просмотр результата локально
+---------------------------
+
+1. После обработки для каждого файла будет создана своя папка в `videos/hls_material/<video_name>` с `master.m3u8`, папками 1080p/720p/480p/360p и сегментами, а также `thumbnail.jpg`.
+
+2. Поднять статический HTTP-сервер, указывая папку конкретного видео (например для видео `myvideo`):
+```bash
+python3 -m http.server 8576 --directory videos/hls_material/myvideo
+```
+
+3. В другом терминале воспроизвести HLS-поток:
 ```bash
 ffplay http://localhost:8576/master.m3u8
+# или открыть URL в VLC: http://localhost:8576/master.m3u8
+```
+
+Примечания
+---------
+- Убедитесь, что в системе установлены `ffmpeg` и `ffprobe`.
+- Для тестового файла можно сгенерировать пример:
+```bash
+ffmpeg -f lavfi -i testsrc=duration=8:size=1280x720:rate=25 -f lavfi -i sine=frequency=1000 \
+  -c:v libx264 -c:a aac videos/video_material/test_input.mp4
 ```
 Пример команд ffmpeg (используемые внутри)
 ------------------------------------------
