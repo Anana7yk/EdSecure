@@ -35,7 +35,9 @@ async def watch(request: Request):
             # проверим есть ли index.m3u8 внутри (тогда считаем это видео)
             has_m3u8 = (p / "index.m3u8").exists()
             mtime_timestamp = p.stat().st_mtime
-            formatted_mtime = datetime.fromtimestamp(mtime_timestamp).strftime("%Y-%m-%d %H:%M")
+            formatted_mtime = datetime.fromtimestamp(mtime_timestamp).strftime(
+                "%Y-%m-%d %H:%M"
+            )
             videos.append(
                 {
                     "id": p.name,
@@ -76,9 +78,7 @@ async def stream_hls_file(video_id: str, filename: str):
 
 
 @router.post("/analytics")
-async def player_analytics(
-    payload: dict = Body(...)
-):
+async def player_analytics(payload: dict = Body(...)):
     """
     Получает аналитические события от плеера.
     payload: { event, video_id, position, timestamp, ... }
