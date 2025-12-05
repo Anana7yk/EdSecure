@@ -1,0 +1,176 @@
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f0f2f5;
+  color: #333;
+  margin: 0;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h2,
+h3 {
+  color: #4CAF50;
+  text-align: center;
+  margin-top: 5px;
+}
+
+.header {
+  width: 100%;
+  max-width: 1000px;
+  padding: 0 0 15px 0;
+}
+
+/* Контейнер плеера */
+.video-container {
+  position: relative;
+  width: 100%;
+  max-width: 1000px;
+  background: #fff;
+  /* фон контейнера */
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+video {
+  width: 100%;
+  display: block;
+  background-color: #000;
+}
+
+/* Кастомные контролы (в полноэкранном режиме) */
+.controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  z-index: 10;
+
+  background-color: rgba(31, 31, 31, 0.9);
+  /* фон */
+  color: #fff;
+  /* текст */
+
+  padding: 10px 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+
+  font-size: 14px;
+}
+
+/* Стили кнопок и селектов ВНУТРИ контролов (в Fullscreen) */
+.controls button,
+.controls select,
+.controls input[type="range"] {
+  background: rgba(255, 255, 255, 0.15);
+  /* фон */
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 14px;
+  border-radius: 6px;
+  transition: background 0.1s;
+}
+
+.controls button:hover,
+.controls select:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Прогресс бар и буфер */
+.progress-container {
+  width: 100%;
+  height: 6px;
+  background-color: #555;
+  position: relative;
+  cursor: pointer;
+  margin-bottom: 5px;
+  border-radius: 3px;
+  overflow: hidden;
+  order: -1;
+}
+
+.buffer-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background-color: #777;
+  width: 0%;
+  transition: width 0.2s;
+  z-index: 1;
+}
+
+.current-time-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background-color: #ff6a00;
+  width: 0%;
+  z-index: 2;
+}
+
+/* Индикаторы времени и буфера */
+.level-indicator,
+.buffer-indicator {
+  font-size: 11px;
+  color: #ccc;
+}
+
+.time-display {
+  font-size: 14px;
+  margin-left: auto;
+  color: #fff;
+}
+
+/* Консоль отладки */
+.debug-section {
+  width: 100%;
+  max-width: 1000px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  padding: 10px 20px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.debug-console {
+  width: 100%;
+  max-width: 1000px;
+  height: 180px;
+  background-color: #212529;
+  border: none;
+  padding: 10px;
+  overflow-y: auto;
+  font-size: 12px;
+  color: #28a745;
+  font-family: monospace;
+  border-radius: 6px;
+  margin-top: 0;
+}
+
+/* Стили для кнопок вне контролов (Clear Log) */
+#clearLogBtn {
+  background-color: #f8f9fa;
+  color: #333;
+  border: 1px solid #ced4da;
+  padding: 8px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+#clearLogBtn:hover {
+  background-color: #e2e6ea;
+}
