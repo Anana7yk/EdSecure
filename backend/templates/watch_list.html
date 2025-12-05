@@ -4,63 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <title>Videos — Список</title>
-  <link rel="stylesheet" href="/static/css/auth.css">
-  <style>
-    .list {
-      max-width: 900px;
-      min-width: 400px;
-      margin: 30px auto;
-      background: #fff;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
-    }
-
-    .item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 8px;
-      border-bottom: 1px solid #f0f0f0;
-    }
-
-    .item:last-child {
-      border-bottom: none;
-    }
-
-    .item a {
-      text-decoration: none;
-      color: #1f2937;
-      font-weight: 600;
-      font-size: 16px;
-    }
-
-    .meta {
-      color: #6b7280;
-      font-size: 13px;
-    }
-
-    .empty {
-      text-align: center;
-      padding: 30px;
-      color: #6b7280;
-    }
-
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .btn {
-      background: #4CAF50;
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 8px;
-      text-decoration: none;
-    }
-  </style>
+  <link rel="stylesheet" href="/static/css/videos.css">
 </head>
 
 <body>
@@ -83,7 +27,7 @@
         </div>
       </div>
       <div class="meta">
-        {{ v.mtime | int }}
+        {{ v.mtime }}
       </div>
     </div>
     {% endfor %}

@@ -1,4 +1,4 @@
-import logging
+from datetime import datetime
 from fastapi import APIRouter, Body, Request, Depends, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
@@ -6,7 +6,6 @@ from starlette.status import HTTP_404_NOT_FOUND
 from app.models import User
 from pathlib import Path
 from app.core.config import settings
-from app.api.v1.dependencies import get_current_user
 
 router = APIRouter(tags=["player"])
 
@@ -35,13 +34,14 @@ async def watch(request: Request):
         if p.is_dir():
             # проверим есть ли index.m3u8 внутри (тогда считаем это видео)
             has_m3u8 = (p / "index.m3u8").exists()
-            mtime = p.stat().st_mtime
+            mtime_timestamp = p.stat().st_mtime
+            formatted_mtime = datetime.fromtimestamp(mtime_timestamp).strftime("%Y-%m-%d %H:%M")
             videos.append(
                 {
                     "id": p.name,
                     "name": p.name,  # пока что название и id одно и то же
                     "has_m3u8": has_m3u8,
-                    "mtime": mtime,
+                    "mtime": formatted_mtime,
                 }
             )
 
@@ -77,13 +77,12 @@ async def stream_hls_file(video_id: str, filename: str):
 
 @router.post("/analytics")
 async def player_analytics(
-    payload: dict = Body(...), current_user: User = Depends(get_current_user)
+    payload: dict = Body(...)
 ):
     """
     Получает аналитические события от плеера.
     payload: { event, video_id, position, timestamp, ... }
     """
-    # логируем с user_id
-    user_id = getattr(current_user, "id", None)
-    logging.info("Player analytics from user %s: %s", user_id, payload)
+    # дописать после добавления логгера
+    # logging.info("Player analytics: %s", payload)
     return JSONResponse({"status": "ok"})
