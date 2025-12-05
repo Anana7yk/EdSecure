@@ -21,6 +21,9 @@ DEFAULT_ENV = {
     "JWT_SECRET_KEY": "test-jwt-secret",
     "JWT_ALGORITHM": "HS256",
     "BCRYPT_ROUNDS": "4",
+    # временно для тестового фронта
+    "VIDEOS_PATH_HOST": "./videos",
+    "VIDEOS_PATH_CONTAINER": "/videos",
     # Доп. переменные, если проект ожидает их
     "SECRET_KEY": "test-jwt-secret",
     "ALGORITHM": "HS256",
