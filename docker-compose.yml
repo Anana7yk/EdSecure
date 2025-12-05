@@ -1,4 +1,19 @@
 services:
+  nginx_frontend:
+    image: nginx:stable-alpine
+    container_name: nginx_frontend
+    ports:
+      - "80:80" 
+    depends_on:
+      backend:
+        condition: service_started 
+    volumes:
+      # Копируем конфигурацию Nginx в контейнер
+      - ./backend/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./backend/static:/app/static:ro
+      - ./backend/templates:/app/templates:ro
+    restart: always
+
   backend:
     build: ./backend
     container_name: fastapi_backend
