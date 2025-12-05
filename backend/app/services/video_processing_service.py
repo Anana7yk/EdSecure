@@ -10,11 +10,11 @@ from typing import Dict, List, Optional, Any
 
 @dataclass
 class VariantSpec:
-    name: str            # например "1080p"
+    name: str  # например "1080p"
     width: Optional[int]
     height: int
-    video_bitrate: str   # например "5000k"
-    audio_bitrate: str   # например "128k"
+    video_bitrate: str  # например "5000k"
+    audio_bitrate: str  # например "128k"
     maxrate: Optional[str] = None
     bufsize: Optional[str] = None
 
@@ -29,9 +29,15 @@ class VideoProcessingService:
 
     # Спецификации вариантов качества (имя, ширина, высота, видеобитрейт, аудиобитрейт, maxrate, bufsize)
     DEFAULT_VARIANTS: List[VariantSpec] = [
-        VariantSpec("1080p", None, 1080, "5000k", "192k", maxrate="5350k", bufsize="10000k"),
-        VariantSpec("720p", None, 720, "3000k", "128k", maxrate="3180k", bufsize="6000k"),
-        VariantSpec("480p", None, 480, "1500k", "128k", maxrate="1650k", bufsize="3000k"),
+        VariantSpec(
+            "1080p", None, 1080, "5000k", "192k", maxrate="5350k", bufsize="10000k"
+        ),
+        VariantSpec(
+            "720p", None, 720, "3000k", "128k", maxrate="3180k", bufsize="6000k"
+        ),
+        VariantSpec(
+            "480p", None, 480, "1500k", "128k", maxrate="1650k", bufsize="3000k"
+        ),
         VariantSpec("360p", None, 360, "800k", "96k", maxrate="880k", bufsize="1600k"),
     ]
 
@@ -98,8 +104,10 @@ class VideoProcessingService:
         result["video"] = v
         result["audio"] = a
         return result
-    
-    def _transcode_variant(self, input_path: str, variant: VariantSpec, out_dir: str) -> Path:
+
+    def _transcode_variant(
+        self, input_path: str, variant: VariantSpec, out_dir: str
+    ) -> Path:
         """
         Транскодировать входной файл в HLS сегменты и плейлист для одного варианта качества.
 
@@ -150,8 +158,13 @@ class VideoProcessingService:
 
         subprocess.check_call(cmd)
         return playlist_path
-    
-    def _build_master_playlist(self, variants: List[VariantSpec], variant_playlists: List[Path], out_master: str) -> None:
+
+    def _build_master_playlist(
+        self,
+        variants: List[VariantSpec],
+        variant_playlists: List[Path],
+        out_master: str,
+    ) -> None:
         """
         Собрать master.m3u8, который ссылается на варианты (variant_playlists).
 
@@ -180,7 +193,9 @@ class VideoProcessingService:
             lines.append(f'#EXT-X-STREAM-INF:{",".join(attrs)}')
             # записываем относительный путь к плейлисту (безопасно через relpath)
             try:
-                rel_path = os.path.relpath(str(playlist), start=str(out_master_path.parent))
+                rel_path = os.path.relpath(
+                    str(playlist), start=str(out_master_path.parent)
+                )
             except Exception:
                 rel_path = str(playlist)
             lines.append(rel_path)
@@ -189,7 +204,9 @@ class VideoProcessingService:
         out_master_path.parent.mkdir(parents=True, exist_ok=True)
         out_master_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    def generate_thumbnail(self, input_path: str, out_path: str, time: str = "00:00:00") -> None:
+    def generate_thumbnail(
+        self, input_path: str, out_path: str, time: str = "00:00:00"
+    ) -> None:
         """
         Сгенерировать thumbnail (один кадр) из видео.
 
@@ -214,7 +231,12 @@ class VideoProcessingService:
         ]
         subprocess.check_call(cmd)
 
-    def transcode_to_hls(self, input_path: str, output_dir: str, variants: Optional[List[VariantSpec]] = None) -> Dict[str, Any]:
+    def transcode_to_hls(
+        self,
+        input_path: str,
+        output_dir: str,
+        variants: Optional[List[VariantSpec]] = None,
+    ) -> Dict[str, Any]:
         """
         Высокоуровневая оркестрация процесса:
           - извлечь метаданные
@@ -254,7 +276,9 @@ class VideoProcessingService:
         # сгенерировать thumbnail
         thumbnail_path = out_dir / "thumbnail.jpg"
         try:
-            self.generate_thumbnail(str(input_path), str(thumbnail_path), time="00:00:00")
+            self.generate_thumbnail(
+                str(input_path), str(thumbnail_path), time="00:00:00"
+            )
         except subprocess.CalledProcessError:
             # не фатальная ошибка - оставим thumbnail отсутствующим
             thumbnail_path = Path("")

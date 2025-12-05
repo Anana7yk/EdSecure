@@ -40,7 +40,9 @@ def process_file(svc: VideoProcessingService, input_path: Path, out_base: Path) 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Транскодирование видео в HLS (папка -> папка)")
+    parser = argparse.ArgumentParser(
+        description="Транскодирование видео в HLS (папка -> папка)"
+    )
     parser.add_argument(
         "--source",
         "-s",
