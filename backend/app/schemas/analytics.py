@@ -32,7 +32,7 @@ class ViewingSessionResponse(ViewingSessionBase):
     max_watched_time: float
     progress_percentage: float
     status: str
-    
+
     class Config:
         from_attributes = True
 
@@ -53,6 +53,6 @@ class ViewingEventResponse(ViewingEventBase):
     id: UUID4
     session_id: UUID4
     timestamp: datetime
-    
+
     class Config:
         from_attributes = True

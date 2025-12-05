@@ -112,6 +112,7 @@ def db(engine):
 @pytest.fixture
 def client(db):
     """Фикстура для тестового клиента"""
+
     # Переопределяем зависимость get_db для тестов
     def override_get_db():
         try:
@@ -120,10 +121,10 @@ def client(db):
             pass
 
     app.dependency_overrides[get_db] = override_get_db
-    
+
     with TestClient(app) as test_client:
         yield test_client
-    
+
     # Очищаем переопределения после теста
     app.dependency_overrides.clear()
 
@@ -133,14 +134,14 @@ def client(db):
 def test_user(db: Session):
     from app.models.user import User, UserRole
     from app.core.security import get_password_hash
-    
+
     user = User(
         id=uuid4(),
         first_name="Test",
         last_name="User",
         email=f"test_{uuid4().hex[:8]}@example.com",
         pass_hash=get_password_hash("testpassword123"),
-        role=UserRole.user
+        role=UserRole.user,
     )
     db.add(user)
     db.commit()
@@ -153,29 +154,29 @@ def test_user(db: Session):
 def test_video(db: Session, test_user):
     from app.models.video import Video, VideoStatus
     from app.models.video_permission import VideoPermission
-    
+
     video = Video(
         id=uuid4(),
         title="Test Video",
         status=VideoStatus.ready,
         path="/test/video.mp4",
-        owner_id=test_user.id
+        owner_id=test_user.id,
     )
     db.add(video)
     db.commit()
     db.refresh(video)
-    
+
     # Добавляем разрешение для пользователя
     permission = VideoPermission(
         id=uuid4(),
         can_view=True,
         can_download=False,
         user_id=test_user.id,
-        video_id=video.id
+        video_id=video.id,
     )
     db.add(permission)
     db.commit()
-    
+
     return video
 
 
@@ -184,7 +185,7 @@ def test_user_with_token(db: Session):
     """Создает пользователя и возвращает его с валидным токеном"""
     from app.models.user import User, UserRole
     from app.core.security import get_password_hash
-    
+
     # Создаем пользователя
     user = User(
         id=uuid4(),
@@ -192,20 +193,18 @@ def test_user_with_token(db: Session):
         last_name="User",
         email=f"test_{uuid4().hex[:8]}@example.com",
         pass_hash=get_password_hash("testpassword123"),
-        role=UserRole.user
+        role=UserRole.user,
     )
     db.add(user)
     db.commit()
     db.refresh(user)
-    
+
     from app.services.jwt_handler import jwt_handler
-    
+
     token = jwt_handler.generate_token(
-        user_id=user.id,
-        role=user.role.value,
-        email=user.email
+        user_id=user.id, role=user.role.value, email=user.email
     )
-    
+
     return user, token
 
 
