@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 from app.models import VideoStatus
 
 
-class CreateVideoRequest(BaseModel):
+class VideoCreate(BaseModel):
     """Схема для создания видео"""
 
     title: str = Field(
@@ -24,7 +24,7 @@ class CreateVideoRequest(BaseModel):
     }
 
 
-class UpdateVideoRequest(BaseModel):
+class VideoUpdate(BaseModel):
     """Схема для обновления видео"""
 
     title: Optional[str] = Field(
