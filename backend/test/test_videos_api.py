@@ -35,25 +35,8 @@ def client_fixture(session):
 
     app.dependency_overrides[get_db] = override_get_db
 
-    # Удаляем AuthMiddleware для тестов, чтобы она не мешала мокать get_current_user
-    # Находим индекс AuthMiddleware в списке middleware
-    auth_middleware_index = -1
-    for i, middleware in enumerate(app.user_middleware):
-        if "AuthMiddleware" in str(middleware.cls):
-            auth_middleware_index = i
-            break
-
-    # Если AuthMiddleware найдена, временно удаляем её
-    if auth_middleware_index != -1:
-        auth_middleware = app.user_middleware.pop(auth_middleware_index)
-    else:
-        auth_middleware = None
-
     yield TestClient(app)
 
-    # Возвращаем AuthMiddleware обратно после тестов
-    if auth_middleware:
-        app.user_middleware.insert(auth_middleware_index, auth_middleware)
     app.dependency_overrides.clear()
 
 
