@@ -9,8 +9,8 @@ from app.schemas.user import (
 )
 
 from app.schemas.video import (
-    CreateVideoRequest,
-    UpdateVideoRequest,
+    VideoCreate,
+    VideoUpdate,
     VideoResponse,
 )
 
@@ -37,8 +37,8 @@ __all__ = [
     "UserCreate",
     "UserUpdate",
     # Video
-    "CreateVideoRequest",
-    "UpdateVideoRequest",
+    "VideoCreate",
+    "VideoUpdate",
     "VideoResponse",
     # EncryptionKey
     "EncryptionKeyResponse",
