@@ -5,11 +5,14 @@ from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from starlette.status import HTTP_404_NOT_FOUND
 from app.core.config import settings
+import logging
 
 router = APIRouter(tags=["player"])
 
 VIDEOS_PATH_CONTAINER = Path(settings.VIDEOS_PATH_CONTAINER).resolve()
 templates = Jinja2Templates(directory="templates")
+
+analytics_logger = logging.getLogger("app.player.analytics")
 
 
 @router.get("/watch", response_class=HTMLResponse)
@@ -110,9 +113,17 @@ async def stream_hls_file(video_id: str, file_path: str):
 @router.post("/analytics")
 async def player_analytics(payload: dict = Body(...)):
     """
-    Получает аналитические события от плеера.
+    Получает аналитические события от плеера и логирует их в app.log.
     payload: { event, video_id, position, timestamp, ... }
     """
-    # дописать после добавления логгера
-    # logging.info("Player analytics: %s", payload)
+    event = payload.get("event", "unknown")
+    video_id = payload.get("video_id", "N/A")
+    position = payload.get("position", 0)
+    analytics_logger.info(
+        "PLAYER_EVENT | EVENT=%s | VIDEO_ID=%s | POS=%.2f | RAW=%s",
+        event,
+        video_id,
+        position,
+        payload,
+    )
     return JSONResponse({"status": "ok"})
