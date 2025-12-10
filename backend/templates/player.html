@@ -1,20 +1,27 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <title>Dev Player - {{ video_id }}</title>
     <link rel="stylesheet" href="/static/css/player.css">
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.4.12/dist/hls.min.js"></script>
 </head>
+
 <body>
 
     <div class="header">
-        <h2>Video ID: {{ video_id }}</h2>
+        <a href="/frontend/player/watch">← Назад к списку</a>
+        <h2>Now Playing: {{ video_id }}</h2>
     </div>
 
     <div class="video-container" id="videoContainer">
-        <video id="video" preload="auto"></video>
-        
+        <video id="video" preload="auto">
+            {% if thumbnail_url %}
+            poster="{{ thumbnail_url }}"
+            {% endif %}
+        </video>
+
         <div class="controls">
             <div class="progress-container" id="progressContainer">
                 <div class="buffer-bar" id="bufferBar"></div>
@@ -22,10 +29,10 @@
             </div>
 
             <button id="playPauseBtn" title="Play/Pause">▶️</button>
-            
+
             <label>Vol:</label>
             <input type="range" id="volumeRange" min="0" max="1" step="0.1" value="1">
-            
+
             <label>Speed:</label>
             <select id="speedSelect">
                 <option value="0.5">0.5x</option>
@@ -62,4 +69,5 @@
     </script>
     <script src="/static/js/player.js"></script>
 </body>
+
 </html>

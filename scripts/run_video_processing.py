@@ -47,14 +47,14 @@ def main() -> None:
         "--source",
         "-s",
         type=str,
-        default="videos/video_material",
+        default="../videos/video_material",
         help="Папка с исходными видео (по умолчанию videos/video_material)",
     )
     parser.add_argument(
         "--dest",
         "-d",
         type=str,
-        default="videos/hls_material",
+        default="../videos/",
         help="Папка для HLS артефактов (по умолчанию videos/hls_material)",
     )
     parser.add_argument(

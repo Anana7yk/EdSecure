@@ -1,10 +1,9 @@
 from datetime import datetime
-from fastapi import APIRouter, Body, Request, Depends, HTTPException
+from pathlib import Path
+from fastapi import APIRouter, Body, Request, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from starlette.status import HTTP_404_NOT_FOUND
-from app.models import User
-from pathlib import Path
 from app.core.config import settings
 
 router = APIRouter(tags=["player"])
@@ -16,12 +15,10 @@ templates = Jinja2Templates(directory="templates")
 @router.get("/watch", response_class=HTMLResponse)
 async def watch(request: Request):
     """
-    Список всех видео (каталогов) в VIDEOS_PATH_CONTAINER.
-    Каждая папка считается video_id — по клику открывается /frontend/player/watch/{video_id}
+    Список видео. Ищем master.m3u8.
     """
     videos = []
 
-    # проверим, что папка существует
     base = VIDEOS_PATH_CONTAINER
     if not base.exists() or not base.is_dir():
         return templates.TemplateResponse(
@@ -29,23 +26,31 @@ async def watch(request: Request):
             {"request": request, "videos": [], "error": "Папка с видео не найдена."},
         )
 
-    # перебираем поддиректории
     for p in sorted(base.iterdir()):
         if p.is_dir():
-            # проверим есть ли index.m3u8 внутри (тогда считаем это видео)
-            has_m3u8 = (p / "index.m3u8").exists()
-            mtime_timestamp = p.stat().st_mtime
-            formatted_mtime = datetime.fromtimestamp(mtime_timestamp).strftime(
-                "%Y-%m-%d %H:%M"
+            # Ищем master.m3u8 (новый стандарт) или index.m3u8 (старый)
+            has_master = (p / "master.m3u8").exists()
+            has_index = (p / "index.m3u8").exists()
+
+            # Есть ли превью?
+            has_thumb = (p / "thumbnail.jpg").exists()
+            thumb_url = (
+                f"/frontend/player/stream/{p.name}/thumbnail.jpg" if has_thumb else None
             )
-            videos.append(
-                {
-                    "id": p.name,
-                    "name": p.name,  # пока что название и id одно и то же
-                    "has_m3u8": has_m3u8,
-                    "mtime": formatted_mtime,
-                }
-            )
+
+            if has_master or has_index:
+                mtime_timestamp = p.stat().st_mtime
+                formatted_mtime = datetime.fromtimestamp(mtime_timestamp).strftime(
+                    "%Y-%m-%d %H:%M"
+                )
+                videos.append(
+                    {
+                        "id": p.name,
+                        "name": p.name,
+                        "mtime": formatted_mtime,
+                        "thumbnail_url": thumb_url,
+                    }
+                )
 
     return templates.TemplateResponse(
         "watch_list.html",
@@ -55,25 +60,50 @@ async def watch(request: Request):
 
 @router.get("/watch/{video_id}", response_class=HTMLResponse)
 async def player_page(request: Request, video_id: str):
-    video_url = f"/frontend/player/stream/{video_id}/index.m3u8"
+    video_path = VIDEOS_PATH_CONTAINER / video_id
+
+    if (video_path / "master.m3u8").exists():
+        playlist_file = "master.m3u8"
+    else:
+        playlist_file = "index.m3u8"
+
+    video_url = f"/frontend/player/stream/{video_id}/{playlist_file}"
+
+    thumbnail_url = None
+    if (video_path / "thumbnail.jpg").exists():
+        thumbnail_url = f"/frontend/player/stream/{video_id}/thumbnail.jpg"
+
     return templates.TemplateResponse(
         "player.html",
-        {"request": request, "video_id": video_id, "video_url": video_url},
+        {
+            "request": request,
+            "video_id": video_id,
+            "video_url": video_url,
+            "thumbnail_url": thumbnail_url,
+        },
     )
 
 
-@router.get("/stream/{video_id}/{filename}")
-async def stream_hls_file(video_id: str, filename: str):
-    requested_path = (VIDEOS_PATH_CONTAINER / video_id / filename).resolve()
+# :path позволяет захватывать вложенные пути по типу "720p/seg000.ts"
+@router.get("/stream/{video_id}/{file_path:path}")
+async def stream_hls_file(video_id: str, file_path: str):
+    requested_path = (VIDEOS_PATH_CONTAINER / video_id / file_path).resolve()
     if not str(requested_path).startswith(str(VIDEOS_PATH_CONTAINER)):
         raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Not found")
+
     if not requested_path.exists() or not requested_path.is_file():
         raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Not found")
+
+    suffix = requested_path.suffix.lower()
     headers = {}
-    if requested_path.suffix == ".m3u8":
+
+    if suffix == ".m3u8":
         headers["Content-Type"] = "application/vnd.apple.mpegurl"
-    elif requested_path.suffix == ".ts":
+    elif suffix == ".ts":
         headers["Content-Type"] = "video/MP2T"
+    elif suffix == ".jpg" or suffix == ".jpeg":
+        headers["Content-Type"] = "image/jpeg"
+
     return FileResponse(str(requested_path), headers=headers)
 
 

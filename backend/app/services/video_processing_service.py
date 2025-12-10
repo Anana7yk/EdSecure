@@ -30,15 +30,15 @@ class VideoProcessingService:
     # Спецификации вариантов качества (имя, ширина, высота, видеобитрейт, аудиобитрейт, maxrate, bufsize)
     DEFAULT_VARIANTS: List[VariantSpec] = [
         VariantSpec(
-            "1080p", None, 1080, "5000k", "192k", maxrate="5350k", bufsize="10000k"
+            "1080p", 1920, 1080, "5000k", "192k", maxrate="5350k", bufsize="10000k"
         ),
         VariantSpec(
-            "720p", None, 720, "3000k", "128k", maxrate="3180k", bufsize="6000k"
+            "720p", 1280, 720, "3000k", "128k", maxrate="3180k", bufsize="6000k"
         ),
         VariantSpec(
-            "480p", None, 480, "1500k", "128k", maxrate="1650k", bufsize="3000k"
+            "480p", 854, 480, "1500k", "128k", maxrate="1650k", bufsize="3000k"
         ),
-        VariantSpec("360p", None, 360, "800k", "96k", maxrate="880k", bufsize="1600k"),
+        VariantSpec("360p", 640, 360, "800k", "96k", maxrate="880k", bufsize="1600k"),
     ]
 
     def __init__(self, ffmpeg_cmd: str = "ffmpeg", ffprobe_cmd: str = "ffprobe"):
@@ -186,22 +186,27 @@ class VideoProcessingService:
             bandwidth = (v_k + a_k) * 1000
 
             attrs = [f"BANDWIDTH={bandwidth}"]
-            # если есть размеры, добавим RESOLUTION (ширина неизвестна - пропускаем)
+
+            # Добавляем RESOLUTION (теперь width задан в DEFAULT_VARIANTS)
             if spec.width and spec.height:
                 attrs.append(f"RESOLUTION={spec.width}x{spec.height}")
 
+            # Добавляем NAME (для отображения в плеере)
+            attrs.append(f'NAME="{spec.name}"')
+
+            attrs.append('CODECS="avc1.4d401f,mp4a.40.2"')
             lines.append(f'#EXT-X-STREAM-INF:{",".join(attrs)}')
-            # записываем относительный путь к плейлисту (безопасно через relpath)
+
+            # Путь к файлу
             try:
                 rel_path = os.path.relpath(
                     str(playlist), start=str(out_master_path.parent)
                 )
             except Exception:
                 rel_path = str(playlist)
+            rel_path = rel_path.replace(os.sep, "/")
             lines.append(rel_path)
 
-        out_master_path = Path(out_master)
-        out_master_path.parent.mkdir(parents=True, exist_ok=True)
         out_master_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     def generate_thumbnail(

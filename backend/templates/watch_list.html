@@ -5,7 +5,7 @@
   <meta charset="utf-8" />
   <title>Videos — Список</title>
   <link rel="stylesheet" href="/static/css/videos.css">
-</head>
+  </head>
 
 <body>
   <div class="list">
@@ -20,14 +20,27 @@
     {% else %}
     {% for v in videos %}
     <div class="item">
-      <div>
-        <a href="/frontend/player/watch/{{ v.id }}">{{ v.name }}</a>
-        <div class="meta">
-          {% if v.has_m3u8 %} HLS: готов {% else %} HLS: нет index.m3u8 {% endif %}
+      <a href="/frontend/player/watch/{{ v.id }}" class="item-content-link">
+        
+        <div class="thumbnail-container">
+          {% if v.thumbnail_url %}
+            <img src="{{ v.thumbnail_url }}" alt="Превью {{ v.name }}" class="thumbnail-img">
+          {% else %}
+            <div class="thumbnail-placeholder">Нет превью</div>
+          {% endif %}
         </div>
-      </div>
-      <div class="meta">
-        {{ v.mtime }}
+        
+        <div class="item-details">
+            <h3>{{ v.name }}</h3>
+            
+            <div class="meta">
+              HLS: Готов
+            </div>
+        </div>
+      </a>
+      
+      <div class="meta item-date">
+        Изменено: {{ v.mtime }}
       </div>
     </div>
     {% endfor %}
