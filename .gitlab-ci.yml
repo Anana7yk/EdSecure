@@ -3,6 +3,7 @@ image: python:3.11-slim
 stages:
   - lint
   - test
+  - deploy
 
 before_script:
   - python -V
@@ -73,6 +74,34 @@ test:
       sys.exit(1)
       PY
     - pytest ./test -q
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+    - when: never
+
+compose_up:
+  stage: deploy
+  image: docker:24
+  tags:
+    - dind
+  services:
+    - name: docker:24-dind
+      alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    # устанавливаем docker-compose
+    - apk add --no-cache python3 py3-pip curl || true
+    - pip3 install --no-cache-dir docker-compose || true
+    - docker info
+  script:
+    - cd "$CI_PROJECT_DIR"
+    - docker compose -f docker-compose.yml pull --ignore-pull-failures || true
+    - docker compose -f docker-compose.yml build --no-cache
+    - docker compose -f docker-compose.yml up -d --remove-orphans
+    - docker compose -f docker-compose.yml ps
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
       when: always
