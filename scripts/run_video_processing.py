@@ -27,7 +27,9 @@ def unique_out_dir(base: Path, stem: str) -> Path:
     return base / f"{stem}_{int(time.time())}"
 
 
-def process_file(svc: VideoProcessingService, input_path: Path, out_base: Path, username: str) -> None:
+def process_file(
+    svc: VideoProcessingService, input_path: Path, out_base: Path, username: str
+) -> None:
     """Обработать один файл: транскод и thumbnail"""
     print(f"[INFO] Обработка: {input_path}")
     out_dir = unique_out_dir(out_base, input_path.stem)

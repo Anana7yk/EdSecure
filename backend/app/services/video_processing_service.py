@@ -275,7 +275,7 @@ class VideoProcessingService:
         self,
         input_path: str,
         output_dir: str,
-		username: str,
+        username: str,
         variants: Optional[List[VariantSpec]] = None,
     ) -> Dict[str, Any]:
         """
