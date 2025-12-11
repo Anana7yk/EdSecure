@@ -135,8 +135,8 @@ class VideoProcessingService:
         if variant.bufsize:
             cmd += ["-bufsize", variant.bufsize]
 
-        # масштабирование по высоте, сохраняем чётность ширины (-2)
-        cmd += ["-vf", f"scale=-2:{variant.height}"]
+        # масштабирование по высоте, сохраняем чётность ширины (-2), а также добавляем водяной знак
+        cmd += ["-vf", f"drawtext=text='Watermark':fontcolor=white@0.5:fontsize=28:shadowcolor=black:shadowx=2:shadowy=2:x='if(eq(mod(floor(t/10)\,4)\,0)\, 20,if(eq(mod(floor(t/10)\,4)\,1)\, (w-tw-20),if(eq(mod(floor(t/10)\,4)\,2)\, (w-tw-20),20)))':y='if(eq(mod(floor(t/10)\,4)\,0)\, 20,if(eq(mod(floor(t/10)\,4)\,1)\, (h-th-20),if(eq(mod(floor(t/10)\,4)\,2)\, 20,(h-th-20))))',scale=-2:{variant.height}"]
 
         # аудио
         cmd += [
