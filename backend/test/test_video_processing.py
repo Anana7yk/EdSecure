@@ -21,7 +21,7 @@ def test_transcode_to_hls_orchestration(tmp_path, monkeypatch):
     )
 
     # Мокаем _transcode_variant: создаёт плейлист и возвращает путь
-    def fake_transcode_variant(input_path, variant, out_dir, username):
+    def fake_transcode_variant(input_path, variant, out_dir, watermark):
         variant_dir = Path(out_dir) / variant.name
         variant_dir.mkdir(parents=True, exist_ok=True)
         pl = variant_dir / "playlist.m3u8"
