@@ -39,7 +39,7 @@ def test_transcode_to_hls_orchestration(tmp_path, monkeypatch):
 
     out_dir = tmp_path / "out"
     result = svc.transcode_to_hls(
-        str(input_file), str(out_dir), variants=svc.DEFAULT_VARIANTS[:2]
+        str(input_file), str(out_dir), "test", variants=svc.DEFAULT_VARIANTS[:2]
     )  # тестируем два варианта
 
     assert "master_playlist" in result

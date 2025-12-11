@@ -22,7 +22,7 @@ class VariantSpec:
 class VideoProcessingService:
     """
     Сервис для обработки видео:
-      - transcode_to_hls(input_path, out_dir): транскодирует видео в HLS (варианты + master playlist)
+      - transcode_to_hls(input_path, out_dir, username): транскодирует видео в HLS (варианты + master playlist)
       - generate_thumbnail(input_path, out_path): генерирует thumbnail (первый кадр по умолчанию)
       - extract_metadata(input_path): извлекает метаданные через ffprobe
     """
@@ -106,7 +106,7 @@ class VideoProcessingService:
         return result
 
     def _transcode_variant(
-        self, input_path: str, variant: VariantSpec, out_dir: str
+        self, input_path: str, variant: VariantSpec, out_dir: str, watermark: str
     ) -> Path:
         """
         Транскодировать входной файл в HLS сегменты и плейлист для одного варианта качества.
@@ -138,7 +138,7 @@ class VideoProcessingService:
         # масштабирование по высоте, сохраняем чётность ширины (-2), а также добавляем водяной знак
         cmd += [
 			"-vf",
-			"drawtext=text='Watermark':"
+			f"drawtext=text='{watermark}':"
 			"fontcolor=white@0.5:"
 			"fontsize=28:"
 			"shadowcolor=black:"
@@ -275,6 +275,7 @@ class VideoProcessingService:
         self,
         input_path: str,
         output_dir: str,
+		username: str,
         variants: Optional[List[VariantSpec]] = None,
     ) -> Dict[str, Any]:
         """
@@ -303,10 +304,14 @@ class VideoProcessingService:
         except subprocess.CalledProcessError:
             metadata = {"error": "ffprobe failed"}
 
+        # задание текста для вотермарки, пока просто заглушка, в будущем следует использовать
+        # уникальный код пользователя или что-то типа того
+        watermark = username
+
         # транскодирование вариантов
         variant_playlists: List[Path] = []
         for spec in variants:
-            pl = self._transcode_variant(str(input_path), spec, str(out_dir))
+            pl = self._transcode_variant(str(input_path), spec, str(out_dir), watermark)
             variant_playlists.append(pl)
 
         # собрать master playlist

@@ -13,7 +13,7 @@ VideoProcessingService — сервис для обработки видео: и
 
 Файловая структура выходных артефактов
 --------------------------------------
-При вызове `transcode_to_hls(input_path, output_dir)` в `output_dir` создаются:
+При вызове `transcode_to_hls(input_path, output_dir, username)` в `output_dir` создаются:
 - `master.m3u8` — мастер-плейлист
 - папки для каждого качества, например `1080p/playlist.m3u8` и сегменты `1080p/seg001.ts`, ...
 - `thumbnail.jpg` — миниатюра (первый кадр)
@@ -24,14 +24,14 @@ API (кратко)
 Класс: `VideoProcessingService(ffmpeg_cmd="ffmpeg", ffprobe_cmd="ffprobe")`
 
 Методы:
-- `extract_metadata(input_path: str) -> dict`  
+- `extract_metadata(input_path: str) -> dict`
   Возвращает упрощённые метаданные: duration, video (codec,width,height), audio (codec) и полный JSON ffprobe в ключе `raw`. Выбрасывает `subprocess.CalledProcessError` при ошибке ffprobe.
 
-- `generate_thumbnail(input_path: str, out_path: str, time: str = "00:00:00") -> None`  
+- `generate_thumbnail(input_path: str, out_path: str, time: str = "00:00:00") -> None`
   Генерирует одно изображение (jpg) из видео в момент `time` (по умолчанию первый кадр).
 
-- `transcode_to_hls(input_path: str, output_dir: str, variants: Optional[List[VariantSpec]] = None) -> dict`  
-  Полная оркестрация: извлекает метаданные, транскодирует заданные (или дефолтные) варианты в HLS, собирает `master.m3u8` и генерирует thumbnail. Возвращает словарь с путями (`master_playlist`, `variant_playlists`, `thumbnail`) и `metadata`.
+- `transcode_to_hls(input_path: str, output_dir: str, username: str, variants: Optional[List[VariantSpec]] = None) -> dict`
+  Полная оркестрация: извлекает метаданные, транскодирует заданные (или дефолтные) варианты в HLS, собирает `master.m3u8` и генерирует thumbnail. Возвращает словарь с путями (`master_playlist`, `variant_playlists`, `thumbnail`) и `metadata`. Добавляется водяной знак с текстом `username`.
 
 Пример использования
 --------------------
@@ -39,7 +39,7 @@ API (кратко)
 from app.services.video_processing_service import VideoProcessingService
 
 svc = VideoProcessingService()
-res = svc.transcode_to_hls("/tmp/input.mp4", "/tmp/output")
+res = svc.transcode_to_hls("/tmp/input.mp4", "/tmp/output", "John Smith")
 print("Master:", res["master_playlist"])
 print("Variants:", res["variant_playlists"])
 print("Thumbnail:", res["thumbnail"])
