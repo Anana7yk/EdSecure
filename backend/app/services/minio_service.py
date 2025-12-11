@@ -3,6 +3,7 @@ from minio.error import S3Error
 from datetime import timedelta
 from app.core.config import settings
 import os
+from urllib.parse import urlparse, urlunparse
 
 
 class MinIOService:
@@ -88,6 +89,40 @@ class MinIOService:
                 return False  # Бакет уже существовал
         except S3Error as e:
             print(f"Ошибка при создании бакета '{bucket_name}': {e}")
+            raise
+
+    def get_hls_stream_url(self, object_name: str, expires_minutes: int = 15) -> str:
+        """
+        Генерирует presigned URL и заменяет внутренний адрес MinIO
+        на внешний через nginx-прокси: http://{PUBLIC_MINIO_HOST_WITH_PORT}/minio-proxy/{bucket}/...
+        """
+        try:
+            url = self.client.presigned_get_object(
+                self.bucket_name,
+                object_name,
+                expires=timedelta(minutes=expires_minutes),
+                response_headers={
+                    "response-content-type": "application/vnd.apple.mpegurl",
+                },
+            )
+            parsed = urlparse(url)
+            public_host = settings.PUBLIC_MINIO_HOST_WITH_PORT.rstrip("/")
+            new_path = f"/minio-proxy{parsed.path}"
+            new_url = urlunparse(
+                (
+                    "http",
+                    public_host,
+                    new_path,
+                    parsed.params,
+                    parsed.query,
+                    parsed.fragment,
+                )
+            )
+
+            return new_url
+
+        except S3Error as e:
+            print(f"Ошибка S3 при генерации ссылки для HLS: {e}")
             raise
 
 

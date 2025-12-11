@@ -17,6 +17,7 @@ DEFAULT_ENV = {
     "MINIO_ROOT_USER": "minioadmin",
     "MINIO_ROOT_PASSWORD": "minioadmin",
     "MINIO_BUCKET_NAME": "mybucket",
+    "PUBLIC_MINIO_HOST_WITH_PORT": "localhost",
     # JWT / security
     "JWT_SECRET_KEY": "test-jwt-secret",
     "JWT_ALGORITHM": "HS256",
