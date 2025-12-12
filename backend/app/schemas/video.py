@@ -18,7 +18,8 @@ class VideoCreate(BaseModel):
         json_schema_extra={"example": "/videos/original.mp4"},
     )
     owner_id: Optional[UUID] = Field(
-        None, description="UUID владельца видео (опционально, будет установлен текущим пользователем)"
+        None,
+        description="UUID владельца видео (опционально, будет установлен текущим пользователем)",
     )
 
     model_config = {
@@ -65,7 +66,9 @@ class VideoResponse(BaseModel):
         description="Путь к файлу видео",
         json_schema_extra={"example": "/videos/original.mp4"},
     )
-    owner_id: UUID = Field(..., description="UUID владельца видео")
+    owner_id: Optional[UUID] = Field(
+        None, description="UUID владельца видео"
+    )
 
     model_config = {
         "from_attributes": True,
