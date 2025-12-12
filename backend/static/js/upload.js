@@ -12,6 +12,23 @@ function getAuthHeaders() {
   return {};
 }
 
+function getAuthHeaders() {
+  // Сначала — значение из поля формы (если она на странице)
+  const tokenInput = document.getElementById('token');
+  let token = null;
+  if (tokenInput && tokenInput.value && tokenInput.value.trim()) {
+    token = tokenInput.value.trim();
+  } else {
+    // fallback — localStorage
+    token = localStorage.getItem('access_token');
+  }
+
+  if (token) {
+    return { Authorization: 'Bearer ' + token };
+  }
+  return {};
+}
+
 async function getUploadUrl() {
   const headers = getAuthHeaders();
   const resp = await fetch('/api/v1/storage/upload-url', { method: 'POST', headers });

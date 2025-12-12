@@ -28,14 +28,34 @@ class MinIOService:
         except S3Error as e:
             print(f"Ошибка при создании бакета: {e}")
 
-    def generate_upload_url(
-        self, filename: str, expires_minutes: int = 60
-    ) -> str:  # ссылка будет действовать 60 минут
-        """Генерирует presigned URL для загрузки видео"""
+    def generate_upload_url(self, filename: str, expires_minutes: int = 60) -> str:
+        """Генерирует presigned PUT URL и возвращает проксированный публичный URL
+        вида: http://{PUBLIC_MINIO_HOST_WITH_PORT}/minio-proxy/{bucket}/{...}
+        """
         try:
-            return self.client.presigned_put_object(
+            # сгенерировать исходный presigned URL (он будет ссылаться на internal host)
+            url = self.client.presigned_put_object(
                 self.bucket_name, filename, expires=timedelta(minutes=expires_minutes)
             )
+
+            # разобрать URL и собрать новый, который использует nginx-прокси
+            parsed = urlparse(url)
+            public_host = settings.PUBLIC_MINIO_HOST_WITH_PORT.rstrip("/")
+
+            new_path = f"/minio-proxy{parsed.path}"
+            new_url = urlunparse(
+                (
+                    "http",
+                    public_host,
+                    new_path,
+                    parsed.params,
+                    parsed.query,
+                    parsed.fragment,
+                )
+            )
+
+            return new_url
+
         except S3Error as e:
             print(f"Ошибка при генерации ссылки для загрузки: {e}")
             raise

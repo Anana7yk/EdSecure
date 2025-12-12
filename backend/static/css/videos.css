@@ -134,3 +134,127 @@ h2 {
     width: 120px;
     flex-shrink: 0;
 }
+
+/* ================= Upload form styles (vertical layout) ================== */
+.upload-form {
+    margin: 18px 0 8px;
+    padding: 20px;
+    background: linear-gradient(180deg, #ffffff, #fbfcfb);
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(6, 22, 14, 0.04);
+    border: 1px solid rgba(0,0,0,0.03);
+}
+
+.upload-form h3 {
+    margin: 0 0 16px;
+    color: #2f7a3a;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.1px;
+}
+
+.upload-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.form-row {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-row.fullwidth {
+    width: 100%;
+}
+
+/* labels */
+.form-row > label {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+/* inputs */
+.upload-form input[type="text"],
+.upload-form input[type="file"] {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #e6e9eb;
+    background: #fff;
+    font-size: 14px;
+    outline: none;
+    transition: box-shadow .12s, border-color .12s;
+}
+
+.upload-form input:focus {
+    border-color: rgba(76,175,80,0.9);
+    box-shadow: 0 0 0 4px rgba(76,175,80,0.06);
+}
+
+/* file wrapper */
+.file-wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.file-wrapper input[type="file"] {
+    padding: 6px;
+}
+
+.file-name {
+    font-size: 13px;
+    color: #666;
+    background: #f6f8f7;
+    border: 1px dashed #ececec;
+    padding: 8px 10px;
+    border-radius: 8px;
+    min-width: 160px;
+}
+
+/* checkboxes */
+.checkboxes {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.checkboxes .checkbox {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 14px;
+    color: #444;
+}
+
+/* buttons */
+.btn {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: transform .06s ease, box-shadow .06s ease, opacity .08s;
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn.primary {
+    background: linear-gradient(180deg,#4CAF50,#3c9a3a);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(76,175,80,0.18);
+}
+
+.btn.primary:hover { opacity: 0.95; }
+
+/* status message */
+.status {
+    font-size: 13px;
+    color: #2e7d32; /* green for success */
+    margin-left: 6px;
+}
