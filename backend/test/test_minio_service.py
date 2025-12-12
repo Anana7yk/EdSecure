@@ -59,7 +59,9 @@ class TestMinIOService:
 
     def test_generate_upload_url(self, mock_minio_client):
         # мокируем метод, чтобы он возвращал строку URL
-        mock_minio_client.presigned_put_object.return_value = "http://internal-minio/test_file.txt"
+        mock_minio_client.presigned_put_object.return_value = (
+            "http://internal-minio/test_file.txt"
+        )
         service = MinIOService(client=mock_minio_client)
         url = service.generate_upload_url("test_file.txt")
         assert url.startswith("http://localhost/minio-proxy/")
