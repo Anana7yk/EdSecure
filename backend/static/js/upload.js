@@ -4,25 +4,45 @@
 // 3) Create Video metadata via POST /api/v1/videos/
 // 4) Optionally grant permissions via POST /api/v1/video_permissions/{video_id}/permissions
 
+function getAuthHeaders() {
+  const token = localStorage.getItem('access_token');
+  if (token) {
+    return { Authorization: 'Bearer ' + token };
+  }
+  return {};
+}
+
 async function getUploadUrl() {
-  const resp = await fetch('/api/v1/storage/upload-url', { method: 'POST' });
-  if (!resp.ok) throw new Error('Failed to get upload URL');
+  const headers = getAuthHeaders();
+  const resp = await fetch('/api/v1/storage/upload-url', { method: 'POST', headers });
+  if (!resp.ok) {
+    const txt = await resp.text().catch(() => '');
+    throw new Error('Failed to get upload URL' + (txt ? ': ' + txt : ''));
+  }
   return resp.json();
 }
 
 async function putFileToUrl(url, file) {
   const resp = await fetch(url, { method: 'PUT', body: file });
-  if (!resp.ok) throw new Error('Upload failed');
+  if (!resp.ok) {
+    const txt = await resp.text().catch(() => '');
+    throw new Error('Upload failed' + (txt ? ': ' + txt : ''));
+  }
 }
 
 async function createVideoMeta(title, path) {
   const body = { title, path };
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, getAuthHeaders());
+  if (!headers.Authorization) throw new Error('Missing access token. Please authenticate first (store token in localStorage.access_token).');
   const resp = await fetch('/api/v1/videos/', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify(body),
   });
-  if (!resp.ok) throw new Error('Failed to create video metadata');
+  if (!resp.ok) {
+    const txt = await resp.text().catch(() => '');
+    throw new Error('Failed to create video metadata' + (txt ? ': ' + txt : ''));
+  }
   return resp.json();
 }
 
@@ -33,12 +53,17 @@ async function grantPermission(videoId, userId, can_view, can_download) {
     can_view: can_view,
     can_download: can_download,
   };
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, getAuthHeaders());
+  if (!headers.Authorization) throw new Error('Missing access token. Please authenticate first (store token in localStorage.access_token).');
   const resp = await fetch(`/api/v1/video_permissions/${videoId}/permissions`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify(body),
   });
-  if (!resp.ok) throw new Error('Failed to grant permission');
+  if (!resp.ok) {
+    const txt = await resp.text().catch(() => '');
+    throw new Error('Failed to grant permission' + (txt ? ': ' + txt : ''));
+  }
   return resp.json();
 }
 
