@@ -21,7 +21,7 @@ def test_transcode_to_hls_orchestration(tmp_path, monkeypatch):
     )
 
     # Мокаем _transcode_variant: создаёт плейлист и возвращает путь
-    def fake_transcode_variant(input_path, variant, out_dir):
+    def fake_transcode_variant(input_path, variant, out_dir, watermark):
         variant_dir = Path(out_dir) / variant.name
         variant_dir.mkdir(parents=True, exist_ok=True)
         pl = variant_dir / "playlist.m3u8"
@@ -39,7 +39,7 @@ def test_transcode_to_hls_orchestration(tmp_path, monkeypatch):
 
     out_dir = tmp_path / "out"
     result = svc.transcode_to_hls(
-        str(input_file), str(out_dir), variants=svc.DEFAULT_VARIANTS[:2]
+        str(input_file), str(out_dir), "test", variants=svc.DEFAULT_VARIANTS[:2]
     )  # тестируем два варианта
 
     assert "master_playlist" in result

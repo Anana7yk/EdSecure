@@ -27,13 +27,15 @@ def unique_out_dir(base: Path, stem: str) -> Path:
     return base / f"{stem}_{int(time.time())}"
 
 
-def process_file(svc: VideoProcessingService, input_path: Path, out_base: Path) -> None:
+def process_file(
+    svc: VideoProcessingService, input_path: Path, out_base: Path, username: str
+) -> None:
     """Обработать один файл: транскод и thumbnail"""
     print(f"[INFO] Обработка: {input_path}")
     out_dir = unique_out_dir(out_base, input_path.stem)
     out_dir.mkdir(parents=True, exist_ok=True)
     try:
-        res = svc.transcode_to_hls(str(input_path), str(out_dir))
+        res = svc.transcode_to_hls(str(input_path), str(out_dir), username)
         print(f"[OK] {input_path.name} -> {res['master_playlist']}")
     except Exception as e:
         print(f"[ERROR] Ошибка при обработке {input_path.name}: {e}")
@@ -58,6 +60,13 @@ def main() -> None:
         help="Папка для HLS артефактов (по умолчанию videos/hls_material)",
     )
     parser.add_argument(
+        "--username",
+        "-u",
+        type=str,
+        default="John Smith",
+        help="Username пользователя, под которого мы обрабатываем видео",
+    )
+    parser.add_argument(
         "--single",
         "-f",
         type=str,
@@ -68,6 +77,7 @@ def main() -> None:
     source = Path(args.source)
     dest = Path(args.dest)
     dest.mkdir(parents=True, exist_ok=True)
+    username = args.username
 
     svc = VideoProcessingService()
 
@@ -78,7 +88,7 @@ def main() -> None:
         if not p.exists() or not p.is_file():
             print(f"[ERROR] Файл не найден: {p}")
             return
-        process_file(svc, p, dest)
+        process_file(svc, p, dest, username)
         return
 
     if not source.exists() or not source.is_dir():
@@ -91,7 +101,7 @@ def main() -> None:
         return
 
     for p in files:
-        process_file(svc, p, dest)
+        process_file(svc, p, dest, username)
 
 
 if __name__ == "__main__":
