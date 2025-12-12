@@ -1,12 +1,10 @@
 import uuid
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends, UploadFile, File, Response
 from app.services.minio_service import minio_service
 from app.schemas import UploadURLResponse, DownloadURLResponse
-from fastapi import UploadFile, File, Response
 from typing import Optional
-from starlette.concurrency import (
-    run_in_threadpool,
-)  # Добавляем импорт для работы с синхронным кодом в async-функциях
+from starlette.concurrency import run_in_threadpool
+from app.api.v1.dependencies import require_roles, get_current_user
 
 router = APIRouter(tags=["storage"])  # группа эндпоинтов для работы с хранилищем
 
@@ -14,7 +12,7 @@ router = APIRouter(tags=["storage"])  # группа эндпоинтов для
 @router.post(
     "/upload-url", response_model=UploadURLResponse
 )  # обработчик POST запроса, с гарантией ответа в схеме UploadURLResponse
-async def generate_upload_url():
+async def generate_upload_url(current_user=Depends(require_roles("teacher", "admin"))):
     """
     Генерирует presigned URL для загрузки видео
     Фронтенд должен использовать этот URL для прямого upload в MinIO
@@ -53,7 +51,10 @@ async def generate_download_url(file_id: str):
 
 
 @router.post("/upload", status_code=200)
-async def upload_file_via_backend(file: UploadFile = File(...)):
+async def upload_file_via_backend(
+    file: UploadFile = File(...),
+    current_user=Depends(require_roles("teacher", "admin")),
+):
     """Загружает файл через бэкэнд"""
     file_id = f"{uuid.uuid4()}-{file.filename}"
     try:
@@ -91,6 +92,7 @@ async def download_file_via_backend(object_name: str):
 @router.post("/create-bucket", status_code=201)
 async def create_new_bucket(
     bucket_name: str,
+    current_user=Depends(require_roles("admin")),
 ):  # Принимаем bucket_name как параметр строки запроса
     """Создает новый бакет в MinIO"""
     try:
