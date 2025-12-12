@@ -8,7 +8,7 @@ def _include_routers():
     from app.api.frontend.media import router as media_router
 
     frontend_router.include_router(
-        player_router, prefix="/player", tags=["video_player"]
+        player_router, prefix="/player", tags=["player"]
     )
     frontend_router.include_router(media_router, prefix="/media", tags=["media"])
 
