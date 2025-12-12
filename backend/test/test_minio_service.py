@@ -57,13 +57,13 @@ class TestMinIOService:
         mock_minio_client.make_bucket.assert_not_called()
         assert result is False
 
-    def test_generate_upload_url(self, mock_minio_client, minio_service_instance):
-        mock_minio_client.presigned_put_object.return_value = (
-            "http://presigned_upload_url"
-        )
-        url = minio_service_instance.generate_upload_url("test_file.txt")
-        assert url == "http://presigned_upload_url"
-        mock_minio_client.presigned_put_object.assert_called_once()
+    def test_generate_upload_url(self, mock_minio_client):
+        # мокируем метод, чтобы он возвращал строку URL
+        mock_minio_client.presigned_put_object.return_value = "http://internal-minio/test_file.txt"
+        service = MinIOService(client=mock_minio_client)
+        url = service.generate_upload_url("test_file.txt")
+        assert url.startswith("http://localhost/minio-proxy/")
+        assert "test_file.txt" in url
 
     def test_generate_download_url(self, mock_minio_client, minio_service_instance):
         mock_minio_client.presigned_get_object.return_value = (
