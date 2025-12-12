@@ -51,22 +51,30 @@ def test_owner_can_grant_and_revoke_permission(client, session):
         "can_download": True,
     }
 
-    resp = client.post(f"/api/v1/video_permissions/{video.id}/permissions", json=payload)
+    resp = client.post(
+        f"/api/v1/video_permissions/{video.id}/permissions", json=payload
+    )
     assert resp.status_code in (200, 201)
 
     # Проверяем доступ через check-access
-    check = client.get(f"/api/v1/video_permissions/{video.id}/check-access?user_id={target.id}")
+    check = client.get(
+        f"/api/v1/video_permissions/{video.id}/check-access?user_id={target.id}"
+    )
     assert check.status_code == 200
     data = check.json()
     assert data.get("can_view") is True
     assert data.get("can_download") is True
 
     # Теперь удаляем права (revocation)
-    del_resp = client.delete(f"/api/v1/video_permissions/{video.id}/permissions/{target.id}")
+    del_resp = client.delete(
+        f"/api/v1/video_permissions/{video.id}/permissions/{target.id}"
+    )
     assert del_resp.status_code == 204
 
     # После удаления доступ должен отсутствовать
-    check2 = client.get(f"/api/v1/video_permissions/{video.id}/check-access?user_id={target.id}")
+    check2 = client.get(
+        f"/api/v1/video_permissions/{video.id}/check-access?user_id={target.id}"
+    )
     assert check2.status_code == 200
     data2 = check2.json()
     assert data2.get("can_view") is False
