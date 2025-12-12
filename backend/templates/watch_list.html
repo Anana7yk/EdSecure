@@ -13,6 +13,33 @@
       <h2>Видео</h2>
     </div>
 
+    <!-- Upload form -->
+    <div class="upload-form">
+      <h3>Загрузить новое видео</h3>
+      <form id="videoUploadForm">
+        <div>
+          <label for="title">Название:</label>
+          <input type="text" id="title" name="title" required />
+        </div>
+        <div>
+          <label for="file">Файл (MP4):</label>
+          <input type="file" id="file" name="file" accept="video/*" required />
+        </div>
+        <div>
+          <label for="grant_user">Grant user id (optional):</label>
+          <input type="text" id="grant_user" name="grant_user" placeholder="UUID пользователя" />
+        </div>
+        <div>
+          <label><input type="checkbox" id="can_view" checked /> Можно просматривать</label>
+          <label><input type="checkbox" id="can_download" /> Можно скачивать</label>
+        </div>
+        <div>
+          <button type="submit">Загрузить</button>
+        </div>
+        <div id="uploadStatus" style="margin-top:8px;color:darkgreen"></div>
+      </form>
+    </div>
+
     {% if error %}
     <div class="empty">{{ error }}</div>
     {% elif videos|length == 0 %}
@@ -47,6 +74,7 @@
     {% endif %}
 
   </div>
+  <script src="/static/js/upload.js"></script>
 </body>
 
 </html>
