@@ -22,7 +22,7 @@ class JWTHandler:
         expiration_hours: int = 24,
     ):
         self.secret_key = secret_key or getattr(settings, "JWT_SECRET_KEY", "change-me")
-        self.algorithm = algorithm or getattr(settings, "ALGORITHM", "HS256")
+        self.algorithm = algorithm or getattr(settings, "JWT_ALGORITHM", "HS256")
         self.expiration_hours = expiration_hours or getattr(
             settings, "JWT_EXPIRATION_HOURS", 24
         )
@@ -42,10 +42,12 @@ class JWTHandler:
         """
         now = datetime.datetime.now(timezone.utc)
         exp = now + timedelta(hours=self.expiration_hours)
+        # безопасно сериализуем роль (поддержка Enum/строки)
+        role_value = getattr(role, "value", str(role))
         payload: Dict[str, Any] = {
             "iat": int(now.timestamp()),
             "exp": int(exp.timestamp()),
-            "role": role,
+            "role": role_value,
         }
         if user_id is not None:
             payload["sub"] = str(user_id)

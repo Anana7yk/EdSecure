@@ -30,7 +30,7 @@ def test_create_user(db_session):
         last_name="Doe",
         email="john@example.com",
         pass_hash="hashed_password",
-        role=UserRole.user,
+        role=UserRole.student,
     )
     db_session.add(user)
     db_session.commit()
@@ -38,7 +38,7 @@ def test_create_user(db_session):
     retrieved = db_session.query(User).filter_by(email="john@example.com").first()
     assert retrieved is not None
     assert retrieved.first_name == "John"
-    assert retrieved.role == UserRole.user
+    assert retrieved.role == UserRole.student
 
 
 def test_create_video(db_session):

@@ -7,9 +7,11 @@ import enum
 
 
 class UserRole(str, enum.Enum):
-    # можно добавить роли
+    # роли пользователя
     admin = "admin"
-    user = "user"
+    user = "user"  # legacy: раньше в БД использовалось значение "user" — пока оставляем для совместимости
+    teacher = "teacher"
+    student = "student"
 
 
 class User(Base):
@@ -26,7 +28,7 @@ class User(Base):
     last_name = Column(String(200), nullable=False)
     email = Column(String(200), nullable=False, unique=True)
     pass_hash = Column(String(200), nullable=False)
-    role = Column(Enum(UserRole), default=UserRole.user, nullable=False)
+    role = Column(Enum(UserRole), default=UserRole.student, nullable=False)
 
     videos = relationship("Video", back_populates="owner")
     permissions = relationship("VideoPermission", back_populates="user")

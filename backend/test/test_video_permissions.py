@@ -31,7 +31,7 @@ def db():
         Base.metadata.drop_all(bind=engine)
 
 
-def _create_user(db: Session, role: UserRole = UserRole.user) -> User:
+def _create_user(db: Session, role: UserRole = UserRole.student) -> User:
     user = User(
         first_name="Test",
         last_name="User",
@@ -60,8 +60,8 @@ def _get_permission(db: Session, user_id: UUID, video_id: UUID):
 
 
 def test_grant_permission_create(db: Session):
-    owner = _create_user(db, role=UserRole.user)
-    target = _create_user(db, role=UserRole.user)
+    owner = _create_user(db, role=UserRole.student)
+    target = _create_user(db, role=UserRole.student)
     video = _create_video(db, owner=owner)
 
     req = CreateVideoPermission(
