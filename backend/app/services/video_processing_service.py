@@ -136,6 +136,7 @@ class VideoProcessingService:
             cmd += ["-bufsize", variant.bufsize]
 
         # масштабирование по высоте, сохраняем чётность ширины (-2), а также добавляем водяной знак
+        # fmt: off
         cmd += [
 			"-vf",
 			f"drawtext=text='{watermark}':"
@@ -172,6 +173,7 @@ class VideoProcessingService:
 			")',"
 			f"scale=-2:{variant.height}"
 		]
+        # fmt: on
 
         # аудио
         cmd += [
