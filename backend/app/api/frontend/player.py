@@ -1,88 +1,92 @@
-from datetime import datetime
-from fastapi import APIRouter, Body, Request, Depends, HTTPException
-from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
+import logging
+import uuid
+from fastapi import APIRouter, Body, Request, HTTPException, Depends
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from starlette.status import HTTP_404_NOT_FOUND
-from app.models import User
-from pathlib import Path
-from app.core.config import settings
+from sqlalchemy.orm import Session
+from app.api.v1.dependencies import get_db
+from app.services.video_service import video_service
+from app.models.video import VideoStatus
 
 router = APIRouter(tags=["player"])
-
-VIDEOS_PATH_CONTAINER = Path(settings.VIDEOS_PATH_CONTAINER).resolve()
 templates = Jinja2Templates(directory="templates")
+analytics_logger = logging.getLogger("app.player.analytics")
 
 
 @router.get("/watch", response_class=HTMLResponse)
-async def watch(request: Request):
+async def watch_list(request: Request, db: Session = Depends(get_db)):
     """
-    Список всех видео (каталогов) в VIDEOS_PATH_CONTAINER.
-    Каждая папка считается video_id — по клику открывается /frontend/player/watch/{video_id}
+    Список видео. Получает данные из БД.
     """
-    videos = []
+    # Получаем список всех готовых видео из БД
+    videos_db = video_service.list_videos(db, video_status=VideoStatus.ready)
+    videos_list = []
 
-    # проверим, что папка существует
-    base = VIDEOS_PATH_CONTAINER
-    if not base.exists() or not base.is_dir():
-        return templates.TemplateResponse(
-            "watch_list.html",
-            {"request": request, "videos": [], "error": "Папка с видео не найдена."},
+    for v in videos_db:
+        videos_list.append(
+            {
+                "id": str(v.id),
+                "name": v.title,
+                "mtime": v.created_at.strftime("%Y-%m-%d %H:%M"),
+                "thumbnail_url": f"/frontend/media/{str(v.id)}/thumbnail.jpg",
+            }
         )
-
-    # перебираем поддиректории
-    for p in sorted(base.iterdir()):
-        if p.is_dir():
-            # проверим есть ли index.m3u8 внутри (тогда считаем это видео)
-            has_m3u8 = (p / "index.m3u8").exists()
-            mtime_timestamp = p.stat().st_mtime
-            formatted_mtime = datetime.fromtimestamp(mtime_timestamp).strftime(
-                "%Y-%m-%d %H:%M"
-            )
-            videos.append(
-                {
-                    "id": p.name,
-                    "name": p.name,  # пока что название и id одно и то же
-                    "has_m3u8": has_m3u8,
-                    "mtime": formatted_mtime,
-                }
-            )
 
     return templates.TemplateResponse(
         "watch_list.html",
-        {"request": request, "videos": videos, "error": None},
+        {"request": request, "videos": videos_list, "error": None},
     )
 
 
 @router.get("/watch/{video_id}", response_class=HTMLResponse)
-async def player_page(request: Request, video_id: str):
-    video_url = f"/frontend/player/stream/{video_id}/index.m3u8"
+async def player_page(request: Request, video_id: str, db: Session = Depends(get_db)):
+    """
+    Страница плеера. Генерирует URL, указывающий на наш проксирующий маршрут /media/.
+    """
+    try:
+        video_uuid = uuid.UUID(video_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=HTTP_404_NOT_FOUND, detail="Invalid video ID format."
+        )
+
+    video = video_service.get_video_by_id(db, video_uuid)
+
+    if not video or video.status != VideoStatus.ready or not video.path:
+        raise HTTPException(
+            status_code=HTTP_404_NOT_FOUND, detail="Video not found or not ready."
+        )
+    video_url = f"/frontend/media/{video_id}/master.m3u8"
+
+    thumbnail_url = f"/frontend/media/{video_id}/thumbnail.jpg"
+
     return templates.TemplateResponse(
         "player.html",
-        {"request": request, "video_id": video_id, "video_url": video_url},
+        {
+            "request": request,
+            "video_id": video_id,
+            "video_title": video.title,
+            "video_url": video_url,
+            "thumbnail_url": thumbnail_url,
+        },
     )
-
-
-@router.get("/stream/{video_id}/{filename}")
-async def stream_hls_file(video_id: str, filename: str):
-    requested_path = (VIDEOS_PATH_CONTAINER / video_id / filename).resolve()
-    if not str(requested_path).startswith(str(VIDEOS_PATH_CONTAINER)):
-        raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Not found")
-    if not requested_path.exists() or not requested_path.is_file():
-        raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Not found")
-    headers = {}
-    if requested_path.suffix == ".m3u8":
-        headers["Content-Type"] = "application/vnd.apple.mpegurl"
-    elif requested_path.suffix == ".ts":
-        headers["Content-Type"] = "video/MP2T"
-    return FileResponse(str(requested_path), headers=headers)
 
 
 @router.post("/analytics")
 async def player_analytics(payload: dict = Body(...)):
     """
-    Получает аналитические события от плеера.
+    Получает аналитические события от плеера и логирует их в app.log.
     payload: { event, video_id, position, timestamp, ... }
     """
-    # дописать после добавления логгера
-    # logging.info("Player analytics: %s", payload)
+    event = payload.get("event", "unknown")
+    video_id = payload.get("video_id", "N/A")
+    position = payload.get("position", 0)
+    analytics_logger.info(
+        "PLAYER_EVENT | EVENT=%s | VIDEO_ID=%s | POS=%.2f | RAW=%s",
+        event,
+        video_id,
+        position,
+        payload,
+    )
     return JSONResponse({"status": "ok"})

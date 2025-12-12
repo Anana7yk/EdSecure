@@ -82,7 +82,6 @@ services:
       - .env
     environment:
       - START=docker
-    profiles: ["migrate"]
     command: >
       sh -c "alembic upgrade head"
 

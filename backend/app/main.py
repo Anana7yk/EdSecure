@@ -14,8 +14,6 @@ configure_logging()
 
 app = FastAPI(title="My App", description="API with SQLAdmin panel", version="1.0.0")
 
-Base.metadata.create_all(bind=engine)
-
 setup_admin(app)  # Админ-панель из SQLAdmin
 
 # Логируем все входящие запросы

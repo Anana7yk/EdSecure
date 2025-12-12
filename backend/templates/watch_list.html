@@ -13,6 +13,46 @@
       <h2>Видео</h2>
     </div>
 
+    <!-- Upload form -->
+    <div class="upload-form">
+      <h3>Загрузить новое видео</h3>
+
+      <form id="videoUploadForm" class="upload-grid" novalidate>
+        <div class="form-row fullwidth">
+          <label for="title">Название</label>
+          <input type="text" id="title" name="title" required />
+        </div>
+
+        <div class="form-row fullwidth">
+          <label for="file">Файл (MP4)</label>
+          <div class="file-wrapper">
+            <input type="file" id="file" name="file" accept="video/*" required />
+          </div>
+        </div>
+
+        <div class="form-row fullwidth">
+          <label for="grant_user">Grant user id (optional)</label>
+          <input type="text" id="grant_user" name="grant_user" placeholder="UUID пользователя" />
+        </div>
+
+        <div class="form-row fullwidth">
+          <label for="token">Token (optional)</label>
+          <input type="text" id="token" name="token" placeholder="JWT token (если есть)" />
+        </div>
+
+        <div class="form-row checkboxes fullwidth">
+          <label class="checkbox"><input type="checkbox" id="can_view" checked /> <span>Можно
+              просматривать</span></label>
+          <label class="checkbox"><input type="checkbox" id="can_download" /> <span>Можно скачивать</span></label>
+        </div>
+
+        <div class="form-actions fullwidth">
+          <button type="submit" class="btn primary">Загрузить</button>
+          <div id="uploadStatus" class="status" aria-live="polite"></div>
+        </div>
+      </form>
+    </div>
+
     {% if error %}
     <div class="empty">{{ error }}</div>
     {% elif videos|length == 0 %}
@@ -20,20 +60,34 @@
     {% else %}
     {% for v in videos %}
     <div class="item">
-      <div>
-        <a href="/frontend/player/watch/{{ v.id }}">{{ v.name }}</a>
-        <div class="meta">
-          {% if v.has_m3u8 %} HLS: готов {% else %} HLS: нет index.m3u8 {% endif %}
+      <a href="/frontend/player/watch/{{ v.id }}" class="item-content-link">
+
+        <div class="thumbnail-container">
+          {% if v.thumbnail_url %}
+          <img src="{{ v.thumbnail_url }}" alt="Превью {{ v.name }}" class="thumbnail-img">
+          {% else %}
+          <div class="thumbnail-placeholder">Нет превью</div>
+          {% endif %}
         </div>
-      </div>
-      <div class="meta">
-        {{ v.mtime }}
+
+        <div class="item-details">
+          <h3>{{ v.name }}</h3>
+
+          <div class="meta">
+            HLS: Готов
+          </div>
+        </div>
+      </a>
+
+      <div class="meta item-date">
+        Изменено: {{ v.mtime }}
       </div>
     </div>
     {% endfor %}
     {% endif %}
 
   </div>
+  <script src="/static/js/upload.js"></script>
 </body>
 
 </html>

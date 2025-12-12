@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     MINIO_ROOT_USER: str
     MINIO_ROOT_PASSWORD: str
     MINIO_BUCKET_NAME: str
+    PUBLIC_MINIO_HOST_WITH_PORT: str
 
     VIDEOS_PATH_CONTAINER: str
     VIDEOS_PATH_HOST: str

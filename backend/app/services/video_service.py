@@ -11,7 +11,11 @@ class VideoService:
         self, db: Session, video_create: VideoCreate, owner_id: UUID
     ) -> Video:
         video_id = uuid4()
-        db_video = Video(id=video_id, **video_create.model_dump())
+        data = video_create.model_dump()
+        # If owner_id not provided in payload, use current_user id
+        if not data.get("owner_id"):
+            data["owner_id"] = owner_id
+        db_video = Video(id=video_id, **data)
         db.add(db_video)
         db.commit()
         db.refresh(db_video)
