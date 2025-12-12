@@ -22,10 +22,10 @@ class DummyVideo:
 @pytest.mark.parametrize(
     "user_role, user_is_owner, expected",
     [
-        (UserRole.admin, False, True),    # админ всегда имеет право
-        (UserRole.teacher, True, True),   # владелец + teacher имеет право
+        (UserRole.admin, False, True),  # админ всегда имеет право
+        (UserRole.teacher, True, True),  # владелец + teacher имеет право
         (UserRole.student, True, False),  # владелец но student — не имеет право
-        (UserRole.teacher, False, False), # teacher, но не владелец — не имеет право
+        (UserRole.teacher, False, False),  # teacher, но не владелец — не имеет право
     ],
 )
 def test__is_owner_or_admin_variants(user_role, user_is_owner, expected):
