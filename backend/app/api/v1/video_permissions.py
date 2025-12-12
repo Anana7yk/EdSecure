@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Response
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.api.v1.dependencies import get_current_user
+from app.api.v1.dependencies import get_current_user, require_roles
 from app.models import VideoPermission, Video, UserRole, User
 from app.schemas import CreateVideoPermission, VideoPermissionResponse
 
@@ -13,7 +13,15 @@ router = APIRouter(tags=["video_permissions"])
 
 
 def _is_owner_or_admin(user, video: Video) -> bool:
-    return (user.role == UserRole.admin) or (video.owner_id == user.id)
+    """
+    Возвращает True, если user — admin, либо пользователь является владельцем видео и имеет роль teacher.
+    (Это предотвращает ситуацию, когда, например, student, случайно являющийся owner, получает права.)
+    """
+    role_val = getattr(user.role, "value", user.role)
+    if role_val == UserRole.admin.value:
+        return True
+    # владелец может управлять правами только если он teacher
+    return (video.owner_id == user.id) and (role_val == UserRole.teacher.value)
 
 
 @router.post(
@@ -24,7 +32,7 @@ def grant_permission(
     video_id: UUID,
     request: CreateVideoPermission,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("teacher", "admin")),
 ):
     """
     Создаёт или обновляет права доступа к видео.
@@ -95,7 +103,7 @@ def grant_permission(
 def list_permissions(
     video_id: UUID,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("teacher", "admin")),
 ):
     """
     Возвращает список всех прав доступа для видео.
@@ -121,7 +129,7 @@ def revoke_permission(
     video_id: UUID,
     user_id: UUID,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("teacher", "admin")),
 ):
     """
     Удаляет права доступа пользователя к видео.

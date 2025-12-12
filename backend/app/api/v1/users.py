@@ -71,8 +71,13 @@ def get_user(
             status_code=status.HTTP_404_NOT_FOUND, detail="Пользователь не найден"
         )
     # разрешаем смотреть только свой профиль или администратору
-    if getattr(current_user.role, "value", current_user.role) != UserRole.admin.value and current_user.id != user_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Доступ запрещён")
+    if (
+        getattr(current_user.role, "value", current_user.role) != UserRole.admin.value
+        and current_user.id != user_id
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Доступ запрещён"
+        )
     return user
 
 
@@ -105,10 +110,16 @@ def update_user(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Пользователь не найден"
         )
-    
+
     # только владелец или админ могут обновлять профиль
-    if not (current_user.id == user_id or getattr(current_user.role, "value", current_user.role) == UserRole.admin.value):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Доступ запрещён")
+    if not (
+        current_user.id == user_id
+        or getattr(current_user.role, "value", current_user.role)
+        == UserRole.admin.value
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Доступ запрещён"
+        )
 
     # Проверяем уникальность email, если он обновляется
     if user_data.email and user_data.email != user.email:
@@ -140,8 +151,14 @@ def update_user(
             )
     if user_data.role is not None:
         # только админ может менять роль
-        if getattr(current_user.role, "value", current_user.role) != UserRole.admin.value:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Только админ может менять роль")
+        if (
+            getattr(current_user.role, "value", current_user.role)
+            != UserRole.admin.value
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Только админ может менять роль",
+            )
         user.role = user_data.role
 
     db.commit()

@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 @pytest.fixture(scope="module")
 def db():
     """
-    Создаёт временную БД (sqlite:///:memory:) на уровне модуля,
+    Создаёт временную ДБ (sqlite:///:memory:) на уровне модуля,
     создаёт все таблицы, отдаёт сессию и удаляет таблицы в teardown.
     """
     Base.metadata.create_all(bind=engine)
@@ -60,7 +60,7 @@ def _get_permission(db: Session, user_id: UUID, video_id: UUID):
 
 
 def test_grant_permission_create(db: Session):
-    owner = _create_user(db, role=UserRole.student)
+    owner = _create_user(db, role=UserRole.teacher)
     target = _create_user(db, role=UserRole.student)
     video = _create_video(db, owner=owner)
 
@@ -74,7 +74,7 @@ def test_grant_permission_create(db: Session):
     # вызываем функцию напрямую, current_user = владелец
     resp = grant_permission(video.id, req, db=db, current_user=owner)
 
-    # убедимся, что запись в БД появилась
+    # убедимся, что запись в ДБ появилась
     perm = _get_permission(db, target.id, video.id)
     assert perm is not None
     assert perm.user_id == target.id
@@ -84,7 +84,7 @@ def test_grant_permission_create(db: Session):
 
 
 def test_grant_permission_update(db: Session):
-    owner = _create_user(db)
+    owner = _create_user(db, role=UserRole.teacher)
     target = _create_user(db)
     video = _create_video(db, owner=owner)
 
@@ -107,7 +107,7 @@ def test_grant_permission_update(db: Session):
 
 
 def test_revoke_permission(db: Session):
-    owner = _create_user(db)
+    owner = _create_user(db, role=UserRole.teacher)
     target = _create_user(db)
     video = _create_video(db, owner=owner)
 
@@ -128,7 +128,7 @@ def test_revoke_permission(db: Session):
 
 
 def test_check_access_time_window(db: Session):
-    owner = _create_user(db)
+    owner = _create_user(db, role=UserRole.teacher)
     target = _create_user(db)
     video = _create_video(db, owner=owner)
 
@@ -166,7 +166,7 @@ def test_check_access_time_window(db: Session):
 
 
 def test_list_permissions_only_owner_or_admin(db: Session):
-    owner = _create_user(db)
+    owner = _create_user(db, role=UserRole.teacher)
     other = _create_user(db)
     admin = _create_user(db, role=UserRole.admin)
     target = _create_user(db)
@@ -196,7 +196,7 @@ def test_list_permissions_only_owner_or_admin(db: Session):
 
 
 def test_grant_permission_invalid_dates(db: Session):
-    owner = _create_user(db)
+    owner = _create_user(db, role=UserRole.teacher)
     target = _create_user(db)
     video = _create_video(db, owner=owner)
 
