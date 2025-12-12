@@ -1,7 +1,7 @@
 import bcrypt
-from hmac import compare_digest
+from app.core.config import settings
 
-BCRYPT_ROUNDS = 12  # можно увеличить
+BCRYPT_ROUNDS = settings.BCRYPT_ROUNDS
 
 
 def _truncate_password_for_bcrypt(password: str) -> bytes:

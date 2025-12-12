@@ -1,12 +1,13 @@
 import logging
 import os
-from typing import Optional
+from pathlib import Path
 
 
 LOG_FORMAT = (
     "%(asctime)s [%(levelname)s] [%(name)s] %(message)s (%(filename)s:%(lineno)d)"
 )
 DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 def configure_logging(
@@ -24,8 +25,10 @@ def configure_logging(
 
     logger.setLevel(level)
 
-    os.makedirs(log_dir, exist_ok=True)
-    log_path = os.path.join(log_dir, log_filename)
+    # используем абсолютный путь
+    log_directory_path = BASE_DIR / log_dir
+    os.makedirs(log_directory_path, exist_ok=True)
+    log_path = log_directory_path / log_filename
 
     formatter = logging.Formatter(LOG_FORMAT, DATE_FORMAT)
 
