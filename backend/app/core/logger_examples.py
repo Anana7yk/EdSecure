@@ -10,7 +10,6 @@ import logging
 
 
 def get_logger(name: str) -> logging.Logger:
-
     """Return a logger with the given name.
 
     This is a minimal replacement so the module is a valid Python
