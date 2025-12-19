@@ -29,12 +29,15 @@ function getAuthHeaders() {
   return {};
 }
 
-async function getUploadUrl() {
+async function getUploadUrl(videoId) {
   const headers = getAuthHeaders();
-  const resp = await fetch('/api/v1/storage/upload-url', { method: 'POST', headers });
+  const resp = await fetch(`/api/v1/storage/upload-url?video_id=${videoId}`, {
+    method: 'POST',
+    headers
+  });
   if (!resp.ok) {
     const txt = await resp.text().catch(() => '');
-    throw new Error('Failed to get upload URL' + (txt ? ': ' + txt : ''));
+    throw new Error('Failed to get upload URL: ' + txt);
   }
   return resp.json();
 }
@@ -90,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    status.textContent = 'Preparing upload...';
+    status.textContent = 'Creating record in database...';
 
     const title = document.getElementById('title').value.trim();
     const fileInput = document.getElementById('file');
@@ -104,24 +107,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const file = fileInput.files[0];
 
-    try {
-      const { upload_url, file_id } = await getUploadUrl();
-      status.textContent = 'Uploading file...';
-      await putFileToUrl(upload_url, file);
-      status.textContent = 'Creating video record...';
-      // create video metadata; backend expects path as the object name in MinIO
-      const video = await createVideoMeta(title, file_id);
-      status.textContent = 'Video created';
+try {
+      // ШАГ 1: Создаем запись в БД (статус будет pending)
+      // В поле path пока можно передать что угодно, сервис его перезапишет
+      const video = await createVideoMeta(title, "temporary_path");
+      const videoId = video.id;
 
-      // grant permission if requested
+      // ШАГ 2: Получаем URL для загрузки, привязанный к этому ID
+      status.textContent = 'Requesting upload URL...';
+      const { upload_url } = await getUploadUrl(videoId);
+
+      // ШАГ 3: Загружаем файл напрямую в MinIO
+      status.textContent = 'Uploading file to MinIO...';
+      await putFileToUrl(upload_url, fileInput.files[0]);
+
+      status.textContent = 'Upload finished successfully!';
+      
+      // Если есть права доступа, выдаем их
       if (grantUser) {
-        status.textContent = 'Granting permission...';
-        await grantPermission(video.id, grantUser, can_view, can_download);
-        status.textContent = 'Permission granted';
+        await grantPermission(videoId, grantUser, can_view, can_download);
       }
 
       status.textContent = 'Upload finished successfully';
-      // optionally reload to show new video
       setTimeout(() => window.location.reload(), 800);
     } catch (err) {
       console.error(err);

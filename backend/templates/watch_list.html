@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
 
 <head>
@@ -56,29 +56,23 @@
     {% if error %}
     <div class="empty">{{ error }}</div>
     {% elif videos|length == 0 %}
-    <div class="empty">Видео не найдено в папке.</div>
+    <div class="empty">Видео не найдено.</div>
     {% else %}
     {% for v in videos %}
     <div class="item">
-      <a href="/frontend/player/watch/{{ v.id }}" class="item-content-link">
-
+      <a href="#" data-id="{{ v.id }}" class="item-content-link video-link">
         <div class="thumbnail-container">
           {% if v.thumbnail_url %}
-          <img src="{{ v.thumbnail_url }}" alt="Превью {{ v.name }}" class="thumbnail-img">
+          <img src="{{ v.thumbnail_url }}" class="thumbnail-img">
           {% else %}
           <div class="thumbnail-placeholder">Нет превью</div>
           {% endif %}
         </div>
-
         <div class="item-details">
           <h3>{{ v.name }}</h3>
-
-          <div class="meta">
-            HLS: Готов
-          </div>
+          <div class="meta">HLS: Нажми для просмотра</div>
         </div>
       </a>
-
       <div class="meta item-date">
         Изменено: {{ v.mtime }}
       </div>
@@ -87,6 +81,25 @@
     {% endif %}
 
   </div>
+
+  <script>
+    document.querySelectorAll('.video-link').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+
+        const tokenInput = document.getElementById('token');
+        const token = tokenInput ? tokenInput.value.trim() : "";
+
+        if (!token) {
+          alert("Пожалуйста, введите токен в поле 'Token' выше!");
+          return;
+        }
+
+        const videoId = link.getAttribute('data-id');
+        window.location.href = `/frontend/player/watch/${videoId}?token=${token}`;
+      });
+    });
+  </script>
   <script src="/static/js/upload.js"></script>
 </body>
 

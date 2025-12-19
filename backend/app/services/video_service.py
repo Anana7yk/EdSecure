@@ -10,12 +10,24 @@ class VideoService:
     def create_video(
         self, db: Session, video_create: VideoCreate, owner_id: UUID
     ) -> Video:
+        # Генерируем ID один раз
         video_id = uuid4()
         data = video_create.model_dump()
-        # If owner_id not provided in payload, use current_user id
+
         if not data.get("owner_id"):
             data["owner_id"] = owner_id
-        db_video = Video(id=video_id, **data)
+
+        # Принудительно ставим path равным video_id,
+        # чтобы роутер /frontend/media/{video_id}/ знал, где искать
+        db_video = Video(
+            id=video_id,
+            path=str(video_id),
+            status=VideoStatus.pending,
+            **{
+                k: v for k, v in data.items() if k != "path"
+            }  # избегаем дублирования path из payload
+        )
+
         db.add(db_video)
         db.commit()
         db.refresh(db_video)
