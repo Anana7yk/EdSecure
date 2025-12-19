@@ -9,10 +9,7 @@ from app.services.jwt_handler import jwt_handler
 
 # auto_error=False позволяет коду не падать, если заголовок Authorization отсутствует.
 # Это дает нам возможность проверить альтернативный источник (Query-параметр).
-oauth2_scheme = OAuth2PasswordBearer(
-    tokenUrl="/api/v1/auth/token", 
-    auto_error=False
-)
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/token", auto_error=False)
 
 
 def get_current_user(
@@ -38,19 +35,18 @@ def get_current_user(
 
     if not info or info.get("user_id") is None:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, 
-            detail="Невалидный или просроченный токен"
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Невалидный или просроченный токен",
         )
-    
+
     user_id = info.get("user_id")
-    
+
     # Ищем пользователя в БД
     user = db.execute(select(User).where(User.id == user_id)).scalars().first()
-    
+
     if not user:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, 
-            detail="Пользователь не найден"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Пользователь не найден"
         )
-        
+
     return user
