@@ -15,11 +15,10 @@
         <h2>Now Playing: {{ video_title }}</h2>
     </div>
 
-    <div class="video-container" id="videoContainer">
-        <video id="video" preload="auto">
-            {% if thumbnail_url %}
-            poster="{{ thumbnail_url }}"
-            {% endif %}
+    <div class="video-container" id="videoContainer" style="position: relative; min-height: 400px; background: #000;">
+
+        {% if is_ready %}
+        <video id="video" preload="auto" {% if thumbnail_url %} poster="{{ thumbnail_url }}" {% endif %}>
         </video>
 
         <div class="controls">
@@ -54,6 +53,19 @@
 
             <button id="fullscreenBtn" title="Fullscreen">🖥️</button>
         </div>
+        {% else %}
+        <div id="processingOverlay" class="processing-overlay">
+            <h3>Персональная копия не готова</h3>
+            <p>Нажмите кнопку, чтобы подготовить видео с вашей вотермаркой.</p>
+            <button id="startTranscodeBtn" class="btn-primary">Подготовить видео</button>
+
+            <div id="loader" style="display:none;">
+                <div class="spinner"></div>
+                <p>Идет транскодирование... Это может занять несколько минут.</p>
+            </div>
+        </div>
+        {% endif %}
+
     </div>
 
     <div class="debug-section">
@@ -63,11 +75,68 @@
     <div class="debug-console" id="console"></div>
 
     <script>
-        // Передаем переменные из Jinja в глобальный scope JS
-        window.videoSrc = "{{ video_url }}";
+        // Извлекаем токен
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlToken = urlParams.get('token');
+
+        // Формируем URL
+        window.videoSrc = "{{ video_url }}" + (urlToken ? "?token=" + urlToken : "");
         window.videoId = "{{ video_id }}";
+        window.isReady = JSON.parse('{{ is_ready | tojson }}');
+
+        // Сохраняем токен в ссылке "Назад"
+        const backLink = document.querySelector('.header a');
+        if (backLink && urlToken) {
+            backLink.href += (backLink.href.includes('?') ? '&' : '?') + "token=" + urlToken;
+        }
+
+        if (!window.isReady) {
+            const startBtn = document.getElementById('startTranscodeBtn');
+            const loader = document.getElementById('loader');
+            const statusText = document.querySelector('#processingOverlay p');
+
+            startBtn.addEventListener('click', async () => {
+                startBtn.style.display = 'none';
+                loader.style.display = 'block';
+                statusText.innerText = "Запуск процесса...";
+
+                try {
+                    const response = await fetch(`/frontend/player/process/${window.videoId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': 'Bearer ' + (urlToken || localStorage.getItem('access_token'))
+                        }
+                    });
+
+                    if (!response.ok) throw new Error('Ошибка при запуске транскодирования');
+
+                    // ПРОВЕРКА ГОТОВНОСТИ (каждые 3 секунды)
+                    const checkInterval = setInterval(async () => {
+                        try {
+                            const checkRes = await fetch(window.videoSrc);
+                            console.log("Checking availability...", checkRes.status);
+
+                            if (checkRes.ok) {
+                                clearInterval(checkInterval);
+                                window.location.reload();
+                            }
+                        } catch (e) {
+                            console.log("Waiting for file...");
+                        }
+                    }, 3000);
+
+                } catch (err) {
+                    alert(err.message);
+                    startBtn.style.display = 'block';
+                    loader.style.display = 'none';
+                    statusText.innerText = "Ошибка. Попробуйте еще раз.";
+                }
+            });
+        }
     </script>
+    {% if is_ready %}
     <script src="/static/js/player.js"></script>
+    {% endif %}
 </body>
 
 </html>
